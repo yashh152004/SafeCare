@@ -1,0 +1,15 @@
+/* ============================================================================
+ * SafeCare Space — Theme Mapping
+ * Default light clinical theme. Extended themes (if added later) override tokens here.
+ * ============================================================================ */
+
+:root,
+[data-theme='clinical-light'] {
+  --surface-app: var(--color-bg-page);
+  --surface-card: var(--color-bg-surface);
+  --surface-sidebar: var(--color-navy-900);
+  --surface-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --surface-sidebar-active: rgba(191, 219, 254, 0.16);
+  --surface-topbar: var(--color-white);
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.22);
+}

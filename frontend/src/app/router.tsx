@@ -1,0 +1,142 @@
+import type { ReactElement } from 'react';
+import { createBrowserRouter } from 'react-router-dom';
+import { ProtectedRoute, RoleBasedRoute } from '@/components/navigation';
+import { ROUTES } from '@/constants';
+import {
+  AdminDashboardPage,
+  AstronautDashboardPage,
+  DoctorDashboardPage,
+  NurseDashboardPage,
+  PatientDashboardPage,
+  SafetyOfficerDashboardPage,
+} from '@/dashboards';
+import { ActivityHistoryPage } from '@/features/activity-history';
+import { ApprovalHistoryPage, PendingRequestsPage } from '@/features/approvals';
+import { LoginPage, RegisterPage } from '@/features/authentication';
+import { CertificateReviewPage } from '@/features/certificate-verification';
+import {
+  DoctorRecordsPage,
+  NurseRecordsPage,
+  PatientRecordsPage,
+} from '@/features/medical-records';
+import {
+  AssignedPatientsPage,
+  ConnectionRequestsPage,
+  DoctorSearchPage,
+  PatientManagementPage,
+} from '@/features/patient-doctor-connections';
+import {
+  ExposureSummaryPage,
+  PersonalRadiationHistoryPage,
+  SafetyOfficerRadiationPage,
+} from '@/features/radiation-safety';
+import { AuthLayout, DashboardLayout, PublicLayout } from '@/layouts';
+import type { UserRole } from '@/types';
+import { LandingPage } from './pages/LandingPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { UnauthorizedPage } from './pages/UnauthorizedPage';
+
+interface RoleRouteGroup {
+  role: UserRole;
+  routes: Array<{
+    path: string;
+    element: ReactElement;
+  }>;
+}
+
+/**
+ * Reusable role-based route configuration.
+ * Coordinate with the team lead before modifying central routes (see docs/PHASE_OWNERSHIP.md).
+ */
+const ROLE_ROUTE_GROUPS: RoleRouteGroup[] = [
+  {
+    role: 'ADMIN',
+    routes: [
+      { path: ROUTES.ADMIN.DASHBOARD, element: <AdminDashboardPage /> },
+      { path: ROUTES.ADMIN.APPROVALS, element: <PendingRequestsPage /> },
+      { path: ROUTES.ADMIN.APPROVAL_HISTORY, element: <ApprovalHistoryPage /> },
+      { path: ROUTES.ADMIN.CERTIFICATES, element: <CertificateReviewPage /> },
+      { path: ROUTES.ADMIN.ACTIVITY_HISTORY, element: <ActivityHistoryPage /> },
+    ],
+  },
+  {
+    role: 'PATIENT',
+    routes: [
+      { path: ROUTES.PATIENT.DASHBOARD, element: <PatientDashboardPage /> },
+      { path: ROUTES.PATIENT.DOCTORS, element: <DoctorSearchPage /> },
+      { path: ROUTES.PATIENT.CONNECTIONS, element: <ConnectionRequestsPage /> },
+      { path: ROUTES.PATIENT.RECORDS, element: <PatientRecordsPage /> },
+    ],
+  },
+  {
+    role: 'DOCTOR',
+    routes: [
+      { path: ROUTES.DOCTOR.DASHBOARD, element: <DoctorDashboardPage /> },
+      { path: ROUTES.DOCTOR.PATIENTS, element: <PatientManagementPage /> },
+      { path: ROUTES.DOCTOR.RECORDS, element: <DoctorRecordsPage /> },
+    ],
+  },
+  {
+    role: 'NURSE',
+    routes: [
+      { path: ROUTES.NURSE.DASHBOARD, element: <NurseDashboardPage /> },
+      { path: ROUTES.NURSE.ASSIGNED_PATIENTS, element: <AssignedPatientsPage /> },
+      { path: ROUTES.NURSE.RECORDS, element: <NurseRecordsPage /> },
+    ],
+  },
+  {
+    role: 'SAFETY_OFFICER',
+    routes: [
+      { path: ROUTES.SAFETY_OFFICER.DASHBOARD, element: <SafetyOfficerDashboardPage /> },
+      { path: ROUTES.SAFETY_OFFICER.RADIATION, element: <SafetyOfficerRadiationPage /> },
+      { path: ROUTES.SAFETY_OFFICER.EXPOSURE_SUMMARY, element: <ExposureSummaryPage /> },
+    ],
+  },
+  {
+    role: 'ASTRONAUT',
+    routes: [
+      { path: ROUTES.ASTRONAUT.DASHBOARD, element: <AstronautDashboardPage /> },
+      { path: ROUTES.ASTRONAUT.MY_RADIATION, element: <PersonalRadiationHistoryPage /> },
+    ],
+  },
+];
+
+export const router = createBrowserRouter([
+  // Public routes
+  {
+    element: <PublicLayout />,
+    children: [
+      { path: ROUTES.HOME, element: <LandingPage /> },
+      { path: ROUTES.UNAUTHORIZED, element: <UnauthorizedPage /> },
+    ],
+  },
+
+  // Authentication routes
+  {
+    element: <AuthLayout />,
+    children: [
+      { path: ROUTES.LOGIN, element: <LoginPage /> },
+      { path: ROUTES.REGISTER, element: <RegisterPage /> },
+    ],
+  },
+
+  // Authenticated role-based routes
+  {
+    element: <ProtectedRoute />,
+    children: ROLE_ROUTE_GROUPS.map((group) => ({
+      element: <RoleBasedRoute allowedRoles={[group.role]} />,
+      children: [
+        {
+          element: <DashboardLayout />,
+          children: group.routes,
+        },
+      ],
+    })),
+  },
+
+  // Fallback
+  {
+    element: <PublicLayout />,
+    children: [{ path: '*', element: <NotFoundPage /> }],
+  },
+]);
