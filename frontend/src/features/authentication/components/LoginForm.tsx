@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks';
 import { extractApiError } from '@/services/api';
 import type { FieldValidationErrors } from '../types/auth.types';
 import { PasswordInput } from './PasswordInput';
+import './auth.css';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -36,11 +37,13 @@ export function LoginForm() {
   } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const isEmailValid = EMAIL_PATTERN.test(email.trim());
+
   const validate = (): boolean => {
     const errors: FieldValidationErrors = {};
     if (!email.trim()) {
       errors.email = 'Email address is required.';
-    } else if (!EMAIL_PATTERN.test(email.trim())) {
+    } else if (!isEmailValid) {
       errors.email = 'Enter a valid email address.';
     }
 
@@ -109,13 +112,13 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="sc-stack" noValidate>
       {registrationNotice && !formError && !statusNotice && (
-        <Alert variant="success" title="Registration Complete">
+        <Alert variant="success" title="Account ready">
           {registrationNotice}
         </Alert>
       )}
 
       {formError && (
-        <Alert variant="danger" title="Sign In Failed">
+        <Alert variant="danger" title="Could not log in">
           {formError}
         </Alert>
       )}
@@ -126,22 +129,25 @@ export function LoginForm() {
         </Alert>
       )}
 
-      <FormField id="login-email" label="Email Address" required error={fieldErrors.email}>
-        <Input
-          id="login-email"
-          name="email"
-          type="email"
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            if (fieldErrors.email) {
-              setFieldErrors((prev) => ({ ...prev, email: undefined }));
-            }
-          }}
-          placeholder="name@hospital.example"
-          autoComplete="email"
-          disabled={isSubmitting}
-        />
+      <FormField id="login-email" label="Email" required error={fieldErrors.email}>
+        <div className="sc-input-status-wrap">
+          <Input
+            id="login-email"
+            name="email"
+            type="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (fieldErrors.email) {
+                setFieldErrors((prev) => ({ ...prev, email: undefined }));
+              }
+            }}
+            placeholder="name@hospital.org"
+            autoComplete="email"
+            disabled={isSubmitting}
+          />
+          {isEmailValid && <span className="sc-input-valid-mark" aria-hidden="true">✓</span>}
+        </div>
       </FormField>
 
       <FormField id="login-password" label="Password" required error={fieldErrors.password}>
@@ -161,8 +167,8 @@ export function LoginForm() {
         />
       </FormField>
 
-      <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
-        {isSubmitting ? 'Signing In...' : 'Sign In'}
+      <Button type="submit" variant="primary" size="lg" fullWidth disabled={isSubmitting}>
+        {isSubmitting ? 'Signing in...' : 'Log in'}
       </Button>
     </form>
   );

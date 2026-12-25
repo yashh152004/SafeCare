@@ -1,8 +1,120 @@
 /* ============================================================================
- * Phase 1A Authentication Feature Styles
- * Built strictly on SafeCare Space CSS variables (navy, white, light-blue).
+ * SafeCare Space — Interactive Human-Crafted Auth Experience
+ * Palette: Warm Parchment (#F5F3EA), Crisp White (#FFFFFF), Clinical Sage (#4A6150)
  * ============================================================================ */
 
+.sc-auth-heading {
+  margin-bottom: var(--space-6);
+}
+
+.sc-auth-heading__title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-heading);
+  letter-spacing: -0.02em;
+}
+
+.sc-auth-heading__subtitle {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.sc-auth-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.sc-auth-panel {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-xs);
+}
+
+.sc-auth-panel--sticky {
+  position: sticky;
+  top: var(--space-6);
+}
+
+.sc-auth-section-heading {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-heading);
+  margin-bottom: var(--space-4);
+}
+
+.sc-auth-divider {
+  border: none;
+  border-top: 1px solid var(--color-border-subtle);
+  margin: var(--space-2) 0;
+}
+
+/* Interactive Role Selector Bar */
+.sc-role-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sc-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.48rem 0.85rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-default);
+  background-color: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.sc-role-pill:hover:not(:disabled) {
+  border-color: var(--color-navy-700);
+  color: var(--color-text-primary);
+  background-color: var(--color-accent-50);
+}
+
+.sc-role-pill--active {
+  background-color: var(--color-navy-700);
+  border-color: var(--color-navy-700);
+  color: var(--color-white);
+}
+
+.sc-role-pill--active:hover:not(:disabled) {
+  background-color: var(--color-navy-800);
+  border-color: var(--color-navy-800);
+  color: var(--color-white);
+}
+
+/* Real-time Field Status Wrapper */
+.sc-input-status-wrap {
+  position: relative;
+}
+
+.sc-input-status-wrap .sc-input {
+  padding-right: 2.25rem;
+}
+
+.sc-input-valid-mark {
+  position: absolute;
+  right: 0.7rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-success-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  pointer-events: none;
+}
+
+/* Password Input + Live Strength Meter */
 .sc-password-wrap {
   position: relative;
   display: flex;
@@ -10,7 +122,7 @@
 }
 
 .sc-password-wrap .sc-input {
-  padding-right: 4.5rem;
+  padding-right: 4rem;
 }
 
 .sc-password-toggle {
@@ -20,9 +132,9 @@
   transform: translateY(-50%);
   border: none;
   background: transparent;
-  color: var(--color-navy-700);
+  color: var(--color-text-heading);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   padding: 0.25rem 0.5rem;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -30,100 +142,393 @@
 
 .sc-password-toggle:hover {
   background-color: var(--color-accent-100);
-  color: var(--color-navy-900);
 }
 
-.sc-password-rules {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-1) var(--space-3);
+.sc-caps-notice {
   margin-top: var(--space-1);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  color: var(--color-warning-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.sc-strength-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-top: var(--space-2);
+}
+
+.sc-strength-bar__seg {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border-subtle);
+  transition: background-color var(--transition-base);
+}
+
+.sc-strength-bar__seg--weak {
+  background-color: #c25c4b;
+}
+
+.sc-strength-bar__seg--fair {
+  background-color: #c4933f;
+}
+
+.sc-strength-bar__seg--strong {
+  background-color: var(--color-navy-700);
+}
+
+.sc-strength-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--space-2);
+}
+
+.sc-strength-chip {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
   background-color: var(--color-bg-muted);
   border: 1px solid var(--color-border-subtle);
-  font-size: var(--font-size-xs);
-}
-
-.sc-password-rule {
   color: var(--color-text-muted);
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
-.sc-password-rule--met {
+.sc-strength-chip--met {
+  background-color: var(--color-accent-100);
+  border-color: var(--color-accent-200);
   color: var(--color-success-text);
   font-weight: var(--font-weight-medium);
 }
 
-.sc-role-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: var(--space-2);
-}
-
-.sc-role-option {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background-color: var(--color-white);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.sc-role-option:hover {
-  border-color: var(--color-navy-700);
-  background-color: var(--color-accent-50);
-}
-
-.sc-role-option--selected {
-  border-color: var(--color-navy-900);
-  background-color: var(--color-accent-100);
-  box-shadow: inset 0 0 0 1px var(--color-navy-900);
-}
-
-.sc-role-option__title {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-navy-900);
-}
-
-.sc-role-option__hint {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-}
-
-.sc-form-section-title {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-navy-700);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
+/* Form Layout */
 .sc-form-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
 }
 
-.sc-file-summary {
-  margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+/* Interactive Drag-and-Drop Certificate Uploader */
+.sc-upload-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1.5px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
-  background-color: var(--color-accent-50);
-  border: 1px solid var(--color-accent-200);
+  background-color: var(--color-bg-muted);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.sc-upload-box--dragging {
+  border-color: var(--color-navy-700);
+  background-color: var(--color-accent-100);
+}
+
+.sc-upload-box--filled {
+  border-style: solid;
+  border-color: var(--color-accent-200);
+  background-color: var(--color-white);
+}
+
+.sc-upload-box__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.sc-upload-box__thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  border: 1px solid var(--color-border-subtle);
+  flex-shrink: 0;
+  background-color: var(--color-bg-muted);
+}
+
+.sc-upload-box__meta {
+  min-width: 0;
+}
+
+.sc-upload-box__name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  word-break: break-word;
+}
+
+.sc-upload-box__hint {
+  margin-top: 2px;
   font-size: var(--font-size-xs);
-  color: var(--color-navy-900);
+  color: var(--color-text-muted);
+}
+
+.sc-upload-box__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Live Applicant Dossier Card (Right Sidebar) */
+.sc-dossier-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.sc-dossier-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent-100);
+  color: var(--color-text-heading);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sc-dossier-name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.sc-dossier-sub {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  word-break: break-all;
+}
+
+.sc-dossier-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: var(--font-size-xs);
+}
+
+.sc-dossier-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sc-dossier-row__label {
+  color: var(--color-text-muted);
+}
+
+.sc-dossier-row__val {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  text-align: right;
+  word-break: break-word;
+}
+
+/* Real-time Readiness Progress */
+.sc-readiness {
+  padding-top: var(--space-4);
+}
+
+.sc-readiness__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-heading);
+  margin-bottom: var(--space-2);
+}
+
+.sc-readiness__track {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+  overflow: hidden;
+  margin-bottom: var(--space-3);
+}
+
+.sc-readiness__fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--color-navy-700);
+  transition: width 220ms ease;
+}
+
+.sc-readiness__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-readiness__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.sc-readiness__item--done {
+  color: var(--color-text-primary);
+}
+
+.sc-readiness__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-default);
+  background-color: var(--color-bg-muted);
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.sc-readiness__item--done .sc-readiness__dot {
+  background-color: var(--color-accent-100);
+  border-color: var(--color-accent-200);
+  color: var(--color-success-text);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Approval Step Strip */
+.sc-approval-strip {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.sc-approval-strip__title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-heading);
+  margin-bottom: var(--space-3);
+}
+
+.sc-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sc-steps-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.sc-steps-list__num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent-100);
+  color: var(--color-text-heading);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.sc-steps-list__title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.sc-steps-list__desc {
+  margin-top: 1px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+/* Login Real-time Connection Status & Interactive Role Preview */
+.sc-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+}
+
+.sc-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-border-strong);
+}
+
+.sc-status-dot--online {
+  background-color: #3d7a4c;
+}
+
+.sc-status-dot--offline {
+  background-color: #b46d22;
+}
+
+.sc-workspace-guide {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-muted);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.sc-workspace-guide__title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-heading);
+}
+
+.sc-workspace-guide__desc {
+  margin-top: 4px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-normal);
+}
+
+.sc-steps-note {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-relaxed);
 }
 
 .sc-pending-card {
-  text-align: left;
+  max-width: 600px;
 }
 
 .sc-pending-steps {
@@ -136,9 +541,23 @@
   color: var(--color-text-secondary);
 }
 
-@media (max-width: 640px) {
-  .sc-form-grid-2,
-  .sc-password-rules {
+@media (max-width: 860px) {
+  .sc-auth-split {
     grid-template-columns: 1fr;
+  }
+
+  .sc-auth-panel--sticky {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .sc-form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .sc-upload-box {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

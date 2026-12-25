@@ -32,13 +32,26 @@ export function BrandShieldIcon({ size = 24, ...props }: IconProps) {
       aria-hidden="true"
       {...props}
     >
-      <rect width="32" height="32" rx="7" fill="#0F294A" />
       <path
-        d="M16 5.5L24.5 9V15.5C24.5 20.6 20.8 25 16 26.5C11.2 25 7.5 20.6 7.5 15.5V9L16 5.5Z"
-        stroke="#BFDBFE"
-        strokeWidth="1.8"
+        d="M25.5 6.5C17.2 6.8 10.4 10.6 7.5 18.8C6.9 20.5 6.7 22.1 6.7 23.8C8.4 23.8 10.1 23.6 11.8 23C20 20.1 24.7 14.3 25.5 6.5Z"
+        fill="currentColor"
+        fillOpacity="0.18"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
       />
-      <path d="M16 11V19.5M11.75 15.25H20.25" stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" />
+      <path
+        d="M7 24.5C11.5 20 16.5 15.5 22 11.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M15.5 13V18.5M12.75 15.75H18.25"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

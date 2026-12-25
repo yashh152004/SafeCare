@@ -1,4 +1,11 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/common';
 import { Alert } from '@/components/feedback';
@@ -6,16 +13,32 @@ import { FormField, Input, Select } from '@/components/forms';
 import { ROUTES } from '@/constants';
 import { extractApiError } from '@/services/api';
 import type { PublicRegistrableRole } from '@/types';
+import { classNames } from '@/utils';
 import { authService } from '../services/authService';
 import type { FieldValidationErrors } from '../types/auth.types';
 import { isStrongPassword, PasswordInput } from './PasswordInput';
-import { RoleSelector } from './RoleSelector';
 import './auth.css';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^[+]?[0-9\s\-()]{7,20}$/;
 const ALLOWED_CERTIFICATE_TYPES = ['image/jpeg', 'image/jpg', 'image/png'];
 const MAX_CERTIFICATE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+const ROLE_OPTIONS: Array<{ value: PublicRegistrableRole; label: string }> = [
+  { value: 'PATIENT', label: 'Patient' },
+  { value: 'DOCTOR', label: 'Doctor' },
+  { value: 'NURSE', label: 'Nurse' },
+  { value: 'SAFETY_OFFICER', label: 'Safety Officer' },
+  { value: 'ASTRONAUT', label: 'Astronaut' },
+];
+
+const ROLE_SECTION_TITLES: Record<PublicRegistrableRole, string> = {
+  PATIENT: 'Patient details',
+  DOCTOR: 'Doctor details',
+  NURSE: 'Nurse details',
+  SAFETY_OFFICER: 'Safety Officer details',
+  ASTRONAUT: 'Astronaut details',
+};
 
 const GENDER_OPTIONS = [
   { value: '', label: 'Prefer not to specify' },
@@ -25,10 +48,35 @@ const GENDER_OPTIONS = [
   { value: 'Other', label: 'Other' },
 ];
 
-export function RegistrationForm() {
-  const navigate = useNavigate();
+export interface RegistrationLiveDraft {
+  role: PublicRegistrableRole;
+  fullName: string;
+  email: string;
+  phone: string;
+  dateOfBirth: string;
+  registrationNumber: string;
+  specialisation: string;
+  qualification: string;
+  organisation: string;
+  certificateName: string | null;
+  certificatePreviewUrl: string | null;
+  checks: {
+    identityReady: boolean;
+    passwordReady: boolean;
+    roleDetailsReady: boolean;
+    certificateReady: boolean;
+  };
+}
 
-  const [role, setRole] = useState<PublicRegistrableRole>('PATIENT');
+export interface RegistrationFormProps {
+  onDraftChange?: (draft: RegistrationLiveDraft) => void;
+}
+
+export function RegistrationForm({ onDraftChange }: RegistrationFormProps) {
+  const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [role, setRole] = useState<PublicRegistrableRole>('DOCTOR');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -43,10 +91,107 @@ export function RegistrationForm() {
   const [qualification, setQualification] = useState('');
   const [organisation, setOrganisation] = useState('');
   const [certificate, setCertificate] = useState<File | null>(null);
+  const [certificatePreviewUrl, setCertificatePreviewUrl] = useState<string | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
 
   const [fieldErrors, setFieldErrors] = useState<FieldValidationErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Live per-field validity checks
+  const isNameValid = fullName.trim().length >= 2;
+  const isEmailValid = EMAIL_PATTERN.test(email.trim());
+  const isPhoneValid = PHONE_PATTERN.test(phone.trim());
+  const isPasswordValid = isStrongPassword(password);
+  const isConfirmValid = Boolean(confirmPassword) && password === confirmPassword;
+
+  const isDobValid = (() => {
+    if (!dateOfBirth) return false;
+    const parsed = new Date(dateOfBirth);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return !Number.isNaN(parsed.getTime()) && parsed < today;
+  })();
+
+  const identityReady = isNameValid && isEmailValid && isPhoneValid;
+  const passwordReady = isPasswordValid && isConfirmValid;
+
+  const roleDetailsReady = (() => {
+    switch (role) {
+      case 'PATIENT':
+        return isDobValid;
+      case 'DOCTOR':
+        return Boolean(
+          registrationNumber.trim() &&
+            specialisation.trim() &&
+            qualification.trim() &&
+            organisation.trim()
+        );
+      case 'NURSE':
+        return Boolean(registrationNumber.trim() && qualification.trim() && organisation.trim());
+      case 'SAFETY_OFFICER':
+      case 'ASTRONAUT':
+        return Boolean(registrationNumber.trim() && organisation.trim());
+    }
+  })();
+
+  const certificateReady = role !== 'DOCTOR' || Boolean(certificate);
+
+  useEffect(() => {
+    if (!certificate) {
+      setCertificatePreviewUrl(null);
+      return;
+    }
+    const url =
+      typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
+        ? URL.createObjectURL(certificate)
+        : null;
+    setCertificatePreviewUrl(url);
+    return () => {
+      if (url && typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(url);
+      }
+    };
+  }, [certificate]);
+
+  useEffect(() => {
+    onDraftChange?.({
+      role,
+      fullName,
+      email,
+      phone,
+      dateOfBirth,
+      registrationNumber,
+      specialisation,
+      qualification,
+      organisation,
+      certificateName: certificate?.name ?? null,
+      certificatePreviewUrl,
+      checks: {
+        identityReady,
+        passwordReady,
+        roleDetailsReady,
+        certificateReady,
+      },
+    });
+  }, [
+    onDraftChange,
+    role,
+    fullName,
+    email,
+    phone,
+    dateOfBirth,
+    registrationNumber,
+    specialisation,
+    qualification,
+    organisation,
+    certificate,
+    certificatePreviewUrl,
+    identityReady,
+    passwordReady,
+    roleDetailsReady,
+    certificateReady,
+  ]);
 
   const clearFieldError = (field: string) => {
     setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
@@ -61,8 +206,7 @@ export function RegistrationForm() {
     }
   };
 
-  const handleCertificateChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null;
+  const applyCertificateFile = (file: File | null) => {
     clearFieldError('certificate');
 
     if (!file) {
@@ -94,97 +238,93 @@ export function RegistrationForm() {
     setCertificate(file);
   };
 
+  const handleCertificateChange = (event: ChangeEvent<HTMLInputElement>) => {
+    applyCertificateFile(event.target.files?.[0] ?? null);
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!isSubmitting) {
+      setIsDraggingFile(true);
+    }
+  };
+
+  const handleDragLeave = () => {
+    setIsDraggingFile(false);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDraggingFile(false);
+    if (isSubmitting) return;
+    const dropped = event.dataTransfer.files?.[0] ?? null;
+    applyCertificateFile(dropped);
+  };
+
   const validate = (): boolean => {
     const errors: FieldValidationErrors = {};
 
-    if (!fullName.trim() || fullName.trim().length < 2) {
+    if (!isNameValid) {
       errors.fullName = 'Full name must be at least 2 characters.';
     }
 
     if (!email.trim()) {
       errors.email = 'Email address is required.';
-    } else if (!EMAIL_PATTERN.test(email.trim())) {
+    } else if (!isEmailValid) {
       errors.email = 'Enter a valid email address.';
     }
 
     if (!phone.trim()) {
       errors.phone = 'Phone number is required.';
-    } else if (!PHONE_PATTERN.test(phone.trim())) {
+    } else if (!isPhoneValid) {
       errors.phone = 'Enter a valid phone number (7 to 20 digits/characters).';
     }
 
     if (!password) {
       errors.password = 'Password is required.';
-    } else if (!isStrongPassword(password)) {
+    } else if (!isPasswordValid) {
       errors.password =
-        'Password must be at least 8 characters and include uppercase, lowercase, a digit, and a special character.';
+        'Use at least 8 characters with uppercase, lowercase, a number, and a special character.';
     }
 
     if (!confirmPassword) {
       errors.confirmPassword = 'Please confirm your password.';
-    } else if (password !== confirmPassword) {
+    } else if (!isConfirmValid) {
       errors.confirmPassword = 'Passwords do not match.';
     }
 
     if (role === 'PATIENT') {
       if (!dateOfBirth) {
         errors.dateOfBirth = 'Date of birth is required.';
-      } else {
-        const parsed = new Date(dateOfBirth);
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        if (Number.isNaN(parsed.getTime()) || parsed >= today) {
-          errors.dateOfBirth = 'Date of birth must be in the past.';
-        }
+      } else if (!isDobValid) {
+        errors.dateOfBirth = 'Date of birth must be in the past.';
       }
     }
 
     if (role === 'DOCTOR') {
-      if (!registrationNumber.trim()) {
-        errors.registrationNumber = 'Medical registration or licence number is required.';
-      }
-      if (!specialisation.trim()) {
-        errors.specialisation = 'Specialisation is required.';
-      }
-      if (!qualification.trim()) {
-        errors.qualification = 'Qualification is required.';
-      }
-      if (!organisation.trim()) {
-        errors.organisation = 'Hospital or clinic name is required.';
-      }
-      if (!certificate) {
-        errors.certificate = 'Medical certificate image (JPG, JPEG, or PNG) is required.';
-      }
+      if (!registrationNumber.trim()) errors.registrationNumber = 'Licence number is required.';
+      if (!specialisation.trim()) errors.specialisation = 'Specialisation is required.';
+      if (!qualification.trim()) errors.qualification = 'Qualification is required.';
+      if (!organisation.trim()) errors.organisation = 'Hospital or clinic name is required.';
+      if (!certificate) errors.certificate = 'Medical certificate (JPG or PNG) is required.';
     }
 
     if (role === 'NURSE') {
-      if (!registrationNumber.trim()) {
+      if (!registrationNumber.trim())
         errors.registrationNumber = 'Nursing registration number is required.';
-      }
-      if (!qualification.trim()) {
-        errors.qualification = 'Qualification is required.';
-      }
-      if (!organisation.trim()) {
-        errors.organisation = 'Hospital or clinic name is required.';
-      }
+      if (!qualification.trim()) errors.qualification = 'Qualification is required.';
+      if (!organisation.trim()) errors.organisation = 'Hospital or clinic name is required.';
     }
 
     if (role === 'SAFETY_OFFICER') {
-      if (!registrationNumber.trim()) {
-        errors.registrationNumber = 'Employee identification number is required.';
-      }
-      if (!organisation.trim()) {
-        errors.organisation = 'Organisation is required.';
-      }
+      if (!registrationNumber.trim()) errors.registrationNumber = 'Employee ID is required.';
+      if (!organisation.trim()) errors.organisation = 'Organisation is required.';
     }
 
     if (role === 'ASTRONAUT') {
-      if (!registrationNumber.trim()) {
-        errors.registrationNumber = 'Employee or agency identification number is required.';
-      }
-      if (!organisation.trim()) {
-        errors.organisation = 'Organisation or space agency is required.';
-      }
+      if (!registrationNumber.trim())
+        errors.registrationNumber = 'Employee or agency ID is required.';
+      if (!organisation.trim()) errors.organisation = 'Organisation or space agency is required.';
     }
 
     setFieldErrors(errors);
@@ -228,7 +368,6 @@ export function RegistrationForm() {
         return;
       }
 
-      // Security invariant: pending accounts never auto-login; route to Pending Approval screen.
       navigate(ROUTES.PENDING_APPROVAL, {
         replace: true,
         state: {
@@ -251,114 +390,146 @@ export function RegistrationForm() {
   return (
     <form onSubmit={handleSubmit} className="sc-stack" noValidate>
       {formError && (
-        <Alert variant="danger" title="Registration Could Not Be Completed">
+        <Alert variant="danger" title="Registration could not be completed">
           {formError}
         </Alert>
       )}
 
-      <div className="sc-stack-sm">
-        <div className="sc-form-section-title">1. Select Your Role</div>
-        <RoleSelector value={role} onChange={handleRoleChange} disabled={isSubmitting} />
-        {fieldErrors.role && (
-          <span className="sc-field__error" role="alert">
-            {fieldErrors.role}
-          </span>
-        )}
-      </div>
-
-      <div className="sc-stack-sm">
-        <div className="sc-form-section-title">2. Account Information</div>
-
-        <FormField id="reg-full-name" label="Full Name" required error={fieldErrors.fullName}>
-          <Input
-            id="reg-full-name"
-            type="text"
-            value={fullName}
-            onChange={(e) => {
-              setFullName(e.target.value);
-              clearFieldError('fullName');
-            }}
-            placeholder="Enter full name"
-            autoComplete="name"
-            disabled={isSubmitting}
-          />
-        </FormField>
-
-        <div className="sc-form-grid-2">
-          <FormField id="reg-email" label="Email Address" required error={fieldErrors.email}>
-            <Input
-              id="reg-email"
-              type="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                clearFieldError('email');
-              }}
-              placeholder="name@hospital.example"
-              autoComplete="email"
+      <div>
+        <h2 className="sc-auth-section-heading">I am registering as</h2>
+        <div className="sc-role-pills" role="radiogroup" aria-label="Account role">
+          {ROLE_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              role="radio"
+              aria-checked={role === opt.value}
               disabled={isSubmitting}
-            />
-          </FormField>
-
-          <FormField id="reg-phone" label="Phone Number" required error={fieldErrors.phone}>
-            <Input
-              id="reg-phone"
-              type="tel"
-              value={phone}
-              onChange={(e) => {
-                setPhone(e.target.value);
-                clearFieldError('phone');
-              }}
-              placeholder="+1 555 010 2020"
-              autoComplete="tel"
-              disabled={isSubmitting}
-            />
-          </FormField>
+              onClick={() => handleRoleChange(opt.value)}
+              className={classNames(
+                'sc-role-pill',
+                role === opt.value && 'sc-role-pill--active'
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
-
-        <FormField id="reg-password" label="Password" required error={fieldErrors.password}>
-          <PasswordInput
-            id="reg-password"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              clearFieldError('password');
-            }}
-            placeholder="Create a strong password"
-            autoComplete="new-password"
-            showStrengthChecklist
-            disabled={isSubmitting}
-          />
-        </FormField>
-
-        <FormField
-          id="reg-confirm-password"
-          label="Confirm Password"
-          required
-          error={fieldErrors.confirmPassword}
-        >
-          <PasswordInput
-            id="reg-confirm-password"
-            value={confirmPassword}
-            onChange={(e) => {
-              setConfirmPassword(e.target.value);
-              clearFieldError('confirmPassword');
-            }}
-            placeholder="Re-enter your password"
-            autoComplete="new-password"
-            disabled={isSubmitting}
-          />
-        </FormField>
       </div>
 
-      <div className="sc-stack-sm">
-        <div className="sc-form-section-title">3. Role-Specific Details</div>
+      <hr className="sc-auth-divider" />
+
+      <div>
+        <h2 className="sc-auth-section-heading">Your details</h2>
+        <div className="sc-stack-sm">
+          <FormField id="reg-full-name" label="Full name" required error={fieldErrors.fullName}>
+            <div className="sc-input-status-wrap">
+              <Input
+                id="reg-full-name"
+                type="text"
+                value={fullName}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  clearFieldError('fullName');
+                }}
+                placeholder="Dr. Asha Nair"
+                autoComplete="name"
+                disabled={isSubmitting}
+              />
+              {isNameValid && <span className="sc-input-valid-mark" aria-hidden="true">✓</span>}
+            </div>
+          </FormField>
+
+          <div className="sc-form-grid-2">
+            <FormField id="reg-email" label="Email" required error={fieldErrors.email}>
+              <div className="sc-input-status-wrap">
+                <Input
+                  id="reg-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    clearFieldError('email');
+                  }}
+                  placeholder="name@hospital.org"
+                  autoComplete="email"
+                  disabled={isSubmitting}
+                />
+                {isEmailValid && <span className="sc-input-valid-mark" aria-hidden="true">✓</span>}
+              </div>
+            </FormField>
+
+            <FormField id="reg-phone" label="Phone number" required error={fieldErrors.phone}>
+              <div className="sc-input-status-wrap">
+                <Input
+                  id="reg-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    clearFieldError('phone');
+                  }}
+                  placeholder="+91 98765 43210"
+                  autoComplete="tel"
+                  disabled={isSubmitting}
+                />
+                {isPhoneValid && <span className="sc-input-valid-mark" aria-hidden="true">✓</span>}
+              </div>
+            </FormField>
+          </div>
+
+          <div className="sc-form-grid-2">
+            <FormField id="reg-password" label="Password" required error={fieldErrors.password}>
+              <PasswordInput
+                id="reg-password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearFieldError('password');
+                }}
+                placeholder="At least 8 characters"
+                autoComplete="new-password"
+                showStrengthChecklist
+                disabled={isSubmitting}
+              />
+            </FormField>
+
+            <FormField
+              id="reg-confirm-password"
+              label="Confirm password"
+              required
+              error={
+                fieldErrors.confirmPassword ||
+                (confirmPassword && !isConfirmValid ? 'Passwords do not match yet.' : undefined)
+              }
+              hint={isConfirmValid ? 'Passwords match.' : undefined}
+            >
+              <PasswordInput
+                id="reg-confirm-password"
+                value={confirmPassword}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  clearFieldError('confirmPassword');
+                }}
+                placeholder="Re-enter password"
+                autoComplete="new-password"
+                disabled={isSubmitting}
+              />
+            </FormField>
+          </div>
+        </div>
+      </div>
+
+      <hr className="sc-auth-divider" />
+
+      <div>
+        <h2 className="sc-auth-section-heading">{ROLE_SECTION_TITLES[role]}</h2>
 
         {role === 'PATIENT' && (
           <div className="sc-form-grid-2">
             <FormField
               id="reg-dob"
-              label="Date of Birth"
+              label="Date of birth"
               required
               error={fieldErrors.dateOfBirth}
             >
@@ -374,7 +545,7 @@ export function RegistrationForm() {
               />
             </FormField>
 
-            <FormField id="reg-gender" label="Gender (Optional)" error={fieldErrors.gender}>
+            <FormField id="reg-gender" label="Gender (optional)" error={fieldErrors.gender}>
               <Select
                 id="reg-gender"
                 value={gender}
@@ -391,7 +562,7 @@ export function RegistrationForm() {
             <div className="sc-form-grid-2">
               <FormField
                 id="reg-doc-number"
-                label="Medical Registration / Licence Number"
+                label="Licence number"
                 required
                 error={fieldErrors.registrationNumber}
               >
@@ -403,7 +574,7 @@ export function RegistrationForm() {
                     setRegistrationNumber(e.target.value);
                     clearFieldError('registrationNumber');
                   }}
-                  placeholder="e.g., MED-2026-00412"
+                  placeholder="MED-1002"
                   disabled={isSubmitting}
                 />
               </FormField>
@@ -422,7 +593,7 @@ export function RegistrationForm() {
                     setSpecialisation(e.target.value);
                     clearFieldError('specialisation');
                   }}
-                  placeholder="e.g., Cardiology, Oncology"
+                  placeholder="Cardiology"
                   disabled={isSubmitting}
                 />
               </FormField>
@@ -443,14 +614,14 @@ export function RegistrationForm() {
                     setQualification(e.target.value);
                     clearFieldError('qualification');
                   }}
-                  placeholder="e.g., MBBS, MD"
+                  placeholder="MBBS, MD"
                   disabled={isSubmitting}
                 />
               </FormField>
 
               <FormField
                 id="reg-doc-org"
-                label="Hospital or Clinic Name"
+                label="Hospital or clinic"
                 required
                 error={fieldErrors.organisation}
               >
@@ -462,7 +633,7 @@ export function RegistrationForm() {
                     setOrganisation(e.target.value);
                     clearFieldError('organisation');
                   }}
-                  placeholder="Hospital or clinic name"
+                  placeholder="City General Hospital"
                   disabled={isSubmitting}
                 />
               </FormField>
@@ -470,24 +641,76 @@ export function RegistrationForm() {
 
             <FormField
               id="reg-doc-certificate"
-              label="Medical Certificate Image (JPG, JPEG, or PNG)"
+              label="Certificate"
               required
-              hint="Stored privately for administrator review. Maximum size: 5 MB."
               error={fieldErrors.certificate}
             >
-              <Input
-                id="reg-doc-certificate"
-                type="file"
-                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                onChange={handleCertificateChange}
-                disabled={isSubmitting}
-              />
-              {certificate && (
-                <div className="sc-file-summary">
-                  Selected file: <strong>{certificate.name}</strong> (
-                  {(certificate.size / 1024).toFixed(1)} KB)
+              <div
+                className={classNames(
+                  'sc-upload-box',
+                  isDraggingFile && 'sc-upload-box--dragging',
+                  Boolean(certificate) && 'sc-upload-box--filled'
+                )}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
+                <div className="sc-upload-box__left">
+                  {certificatePreviewUrl && (
+                    <img
+                      src={certificatePreviewUrl}
+                      alt="Uploaded certificate preview"
+                      className="sc-upload-box__thumb"
+                    />
+                  )}
+                  <div className="sc-upload-box__meta">
+                    <div className="sc-upload-box__name">
+                      {certificate
+                        ? certificate.name
+                        : isDraggingFile
+                          ? 'Drop certificate image here'
+                          : 'Drag & drop or choose certificate'}
+                    </div>
+                    <div className="sc-upload-box__hint">
+                      {certificate
+                        ? `${(certificate.size / 1024).toFixed(1)} KB • Stored privately`
+                        : 'JPG or PNG, up to 5 MB'}
+                    </div>
+                  </div>
                 </div>
-              )}
+                <input
+                  ref={fileInputRef}
+                  id="reg-doc-certificate"
+                  type="file"
+                  className="sc-upload-box__input"
+                  accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                  onChange={handleCertificateChange}
+                  disabled={isSubmitting}
+                />
+                <div className="sc-row" style={{ gap: 'var(--space-2)' }}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isSubmitting}
+                  >
+                    {certificate ? 'Change file' : 'Choose file'}
+                  </Button>
+                  {certificate && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setCertificate(null);
+                        if (fileInputRef.current) fileInputRef.current.value = '';
+                      }}
+                      disabled={isSubmitting}
+                    >
+                      Remove
+                    </Button>
+                  )}
+                </div>
+              </div>
             </FormField>
           </div>
         )}
@@ -497,7 +720,7 @@ export function RegistrationForm() {
             <div className="sc-form-grid-2">
               <FormField
                 id="reg-nurse-number"
-                label="Nursing Registration Number"
+                label="Nursing registration number"
                 required
                 error={fieldErrors.registrationNumber}
               >
@@ -509,7 +732,7 @@ export function RegistrationForm() {
                     setRegistrationNumber(e.target.value);
                     clearFieldError('registrationNumber');
                   }}
-                  placeholder="e.g., RN-2026-0192"
+                  placeholder="RN-2041"
                   disabled={isSubmitting}
                 />
               </FormField>
@@ -528,7 +751,7 @@ export function RegistrationForm() {
                     setQualification(e.target.value);
                     clearFieldError('qualification');
                   }}
-                  placeholder="e.g., BSc Nursing"
+                  placeholder="BSc Nursing"
                   disabled={isSubmitting}
                 />
               </FormField>
@@ -536,7 +759,7 @@ export function RegistrationForm() {
 
             <FormField
               id="reg-nurse-org"
-              label="Hospital or Clinic Name"
+              label="Hospital or clinic"
               required
               error={fieldErrors.organisation}
             >
@@ -548,7 +771,7 @@ export function RegistrationForm() {
                   setOrganisation(e.target.value);
                   clearFieldError('organisation');
                 }}
-                placeholder="Hospital or clinic name"
+                placeholder="City General Hospital"
                 disabled={isSubmitting}
               />
             </FormField>
@@ -559,7 +782,7 @@ export function RegistrationForm() {
           <div className="sc-form-grid-2">
             <FormField
               id="reg-so-id"
-              label="Employee Identification Number"
+              label="Employee ID"
               required
               error={fieldErrors.registrationNumber}
             >
@@ -571,7 +794,7 @@ export function RegistrationForm() {
                   setRegistrationNumber(e.target.value);
                   clearFieldError('registrationNumber');
                 }}
-                placeholder="e.g., RSO-8841"
+                placeholder="RSO-8841"
                 disabled={isSubmitting}
               />
             </FormField>
@@ -590,7 +813,7 @@ export function RegistrationForm() {
                   setOrganisation(e.target.value);
                   clearFieldError('organisation');
                 }}
-                placeholder="Hospital or safety department"
+                placeholder="Radiation Safety Department"
                 disabled={isSubmitting}
               />
             </FormField>
@@ -601,7 +824,7 @@ export function RegistrationForm() {
           <div className="sc-form-grid-2">
             <FormField
               id="reg-astro-id"
-              label="Employee or Agency Identification Number"
+              label="Employee or agency ID"
               required
               error={fieldErrors.registrationNumber}
             >
@@ -613,14 +836,14 @@ export function RegistrationForm() {
                   setRegistrationNumber(e.target.value);
                   clearFieldError('registrationNumber');
                 }}
-                placeholder="e.g., AST-0042"
+                placeholder="AST-0042"
                 disabled={isSubmitting}
               />
             </FormField>
 
             <FormField
               id="reg-astro-org"
-              label="Organisation or Space Agency"
+              label="Organisation or space agency"
               required
               error={fieldErrors.organisation}
             >
@@ -632,7 +855,7 @@ export function RegistrationForm() {
                   setOrganisation(e.target.value);
                   clearFieldError('organisation');
                 }}
-                placeholder="Organisation or space agency"
+                placeholder="Space agency or programme"
                 disabled={isSubmitting}
               />
             </FormField>
@@ -640,8 +863,8 @@ export function RegistrationForm() {
         )}
       </div>
 
-      <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
-        {isSubmitting ? 'Submitting Registration...' : 'Submit Registration Request'}
+      <Button type="submit" variant="primary" size="lg" fullWidth disabled={isSubmitting}>
+        {isSubmitting ? 'Sending for approval...' : 'Send for approval'}
       </Button>
     </form>
   );

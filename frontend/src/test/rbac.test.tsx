@@ -53,8 +53,8 @@ describe('Phase 1B Frontend RBAC, Route Protection, Navigation & Logout', () => 
       isAuthenticated: false,
     });
 
-    expect(await screen.findByText(/Create a SafeCare Space Account/i)).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /Sign In/i }).length).toBeGreaterThan(0);
+    expect(await screen.findByText(/Create your account/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Log in/i }).length).toBeGreaterThan(0);
   });
 
   it('redirects already-authenticated active users from / to their role dashboard', async () => {
@@ -77,7 +77,7 @@ describe('Phase 1B Frontend RBAC, Route Protection, Navigation & Logout', () => 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/login');
     });
-    expect(screen.getByText(/Sign in to SafeCare Space/i)).toBeInTheDocument();
+    expect(screen.getByText(/Log in to SafeCare Space/i)).toBeInTheDocument();
   });
 
   it('allows an active PATIENT to access /patient/dashboard and shows patient navigation only', async () => {

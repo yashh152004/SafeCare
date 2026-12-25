@@ -1,10 +1,11 @@
-import { useState, type InputHTMLAttributes } from 'react';
+import { useState, type InputHTMLAttributes, type KeyboardEvent } from 'react';
 import { Input } from '@/components/forms';
 import './auth.css';
 
 export interface PasswordInputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   showStrengthChecklist?: boolean;
+  detectCapsLock?: boolean;
   value?: string;
 }
 
@@ -31,12 +32,40 @@ export function isStrongPassword(password: string): boolean {
 
 export function PasswordInput({
   showStrengthChecklist = false,
+  detectCapsLock = true,
   value = '',
   disabled,
+  onKeyUp,
+  onKeyDown,
   ...props
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
-  const checks = evaluatePasswordStrength(String(value));
+  const [capsLockOn, setCapsLockOn] = useState(false);
+  const strValue = String(value);
+  const checks = evaluatePasswordStrength(strValue);
+
+  const metCount = [
+    checks.minLength,
+    checks.hasUpper,
+    checks.hasLower,
+    checks.hasDigit,
+    checks.hasSpecial,
+  ].filter(Boolean).length;
+
+  const filledSegments =
+    strValue.length === 0 ? 0 : metCount <= 2 ? 1 : metCount === 3 ? 2 : metCount === 4 ? 3 : 4;
+  const toneClass =
+    filledSegments <= 1
+      ? 'sc-strength-bar__seg--weak'
+      : filledSegments <= 3
+        ? 'sc-strength-bar__seg--fair'
+        : 'sc-strength-bar__seg--strong';
+
+  const handleKeyEvent = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (detectCapsLock && typeof event.getModifierState === 'function') {
+      setCapsLockOn(event.getModifierState('CapsLock'));
+    }
+  };
 
   return (
     <div>
@@ -46,6 +75,14 @@ export function PasswordInput({
           type={visible ? 'text' : 'password'}
           value={value}
           disabled={disabled}
+          onKeyDown={(e) => {
+            handleKeyEvent(e);
+            onKeyDown?.(e);
+          }}
+          onKeyUp={(e) => {
+            handleKeyEvent(e);
+            onKeyUp?.(e);
+          }}
         />
         <button
           type="button"
@@ -58,23 +95,39 @@ export function PasswordInput({
         </button>
       </div>
 
-      {showStrengthChecklist && (
-        <div className="sc-password-rules" aria-live="polite">
-          <span className={`sc-password-rule ${checks.minLength ? 'sc-password-rule--met' : ''}`}>
-            {checks.minLength ? '✓' : '•'} 8+ characters
-          </span>
-          <span className={`sc-password-rule ${checks.hasUpper ? 'sc-password-rule--met' : ''}`}>
-            {checks.hasUpper ? '✓' : '•'} Uppercase letter
-          </span>
-          <span className={`sc-password-rule ${checks.hasLower ? 'sc-password-rule--met' : ''}`}>
-            {checks.hasLower ? '✓' : '•'} Lowercase letter
-          </span>
-          <span className={`sc-password-rule ${checks.hasDigit ? 'sc-password-rule--met' : ''}`}>
-            {checks.hasDigit ? '✓' : '•'} Number (0–9)
-          </span>
-          <span className={`sc-password-rule ${checks.hasSpecial ? 'sc-password-rule--met' : ''}`}>
-            {checks.hasSpecial ? '✓' : '•'} Special character
-          </span>
+      {capsLockOn && (
+        <div className="sc-caps-notice" role="status">
+          Caps Lock is on
+        </div>
+      )}
+
+      {showStrengthChecklist && strValue.length > 0 && (
+        <div aria-live="polite">
+          <div className="sc-strength-bar" aria-hidden="true">
+            {[1, 2, 3, 4].map((seg) => (
+              <div
+                key={seg}
+                className={`sc-strength-bar__seg ${seg <= filledSegments ? toneClass : ''}`}
+              />
+            ))}
+          </div>
+          <div className="sc-strength-chips">
+            <span className={`sc-strength-chip ${checks.minLength ? 'sc-strength-chip--met' : ''}`}>
+              {checks.minLength ? '✓ ' : ''}8+ chars
+            </span>
+            <span className={`sc-strength-chip ${checks.hasUpper ? 'sc-strength-chip--met' : ''}`}>
+              {checks.hasUpper ? '✓ ' : ''}A–Z
+            </span>
+            <span className={`sc-strength-chip ${checks.hasLower ? 'sc-strength-chip--met' : ''}`}>
+              {checks.hasLower ? '✓ ' : ''}a–z
+            </span>
+            <span className={`sc-strength-chip ${checks.hasDigit ? 'sc-strength-chip--met' : ''}`}>
+              {checks.hasDigit ? '✓ ' : ''}0–9
+            </span>
+            <span className={`sc-strength-chip ${checks.hasSpecial ? 'sc-strength-chip--met' : ''}`}>
+              {checks.hasSpecial ? '✓ ' : ''}Symbol
+            </span>
+          </div>
         </div>
       )}
     </div>
