@@ -1,103 +1,106 @@
--- =============================================================================
--- SafeCare Space - Shared PostgreSQL Database Schema (Phase 1 Foundation)
--- =============================================================================
--- IMPORTANT:
--- 1. All team members share this schema. Do not modify tables or columns
---    without coordinating with the team lead.
--- 2. This Phase 1 file defines the structural foundation for the 7 agreed tables.
---    Review and refine indexes, check constraints, and migration tooling as
---    each module enters implementation.
--- =============================================================================
+-- SafeCare Space: shared database schema
+-- Path in the repository: database/schema.sql
+-- Run once on an empty database, then run seed.sql.
+-- Change this file only through a pull request that all three members have seen.
 
--- 1. users (Phase 1: Authentication & Identity)
-CREATE TABLE IF NOT EXISTS users (
-    id              BIGSERIAL PRIMARY KEY,
-    full_name       VARCHAR(150) NOT NULL,
-    email           VARCHAR(255) NOT NULL UNIQUE,
-    password_hash   VARCHAR(255) NOT NULL,
-    role            VARCHAR(32)  NOT NULL, -- ADMIN, PATIENT, DOCTOR, NURSE, SAFETY_OFFICER, ASTRONAUT
-    admin_slot      SMALLINT,              -- Optional: 1, 2, or 3 for the three independent admin accounts
-    account_status  VARCHAR(32)  NOT NULL DEFAULT 'PENDING_APPROVAL', -- PENDING_APPROVAL, ACTIVE, REJECTED, SUSPENDED
-    licence_number  VARCHAR(100),          -- Optional: applicable for DOCTOR registrations
-    certificate_ref VARCHAR(512),          -- Optional: secure storage reference for doctor certificate
-    created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+CREATE TABLE users (
+    id                BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    full_name         VARCHAR(120) NOT NULL,
+    email             VARCHAR(160) NOT NULL,
+    password_hash     VARCHAR(100) NOT NULL,               -- BCrypt, never the real password
+    role              VARCHAR(20)  NOT NULL
+        CHECK (role IN ('PATIENT','DOCTOR','NURSE','SAFETY_OFFICER','ASTRONAUT','ADMIN')),
+    status            VARCHAR(10)  NOT NULL DEFAULT 'PENDING'
+        CHECK (status IN ('PENDING','ACTIVE','REJECTED')),
+    -- Doctors only
+    licence_number    VARCHAR(60),
+    specialisation    VARCHAR(100),
+    certificate_image BYTEA,
+    certificate_type  VARCHAR(20) CHECK (certificate_type IN ('image/jpeg','image/png')),
+    created_at        TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CHECK (role <> 'DOCTOR' OR licence_number IS NOT NULL)
+);
+-- The same email cannot sign up twice, even with different capital letters
+CREATE UNIQUE INDEX users_email_unique ON users (lower(email));
+
+CREATE TABLE connections (
+    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    patient_id  BIGINT NOT NULL REFERENCES users(id),
+    doctor_id   BIGINT NOT NULL REFERENCES users(id),
+    nurse_id    BIGINT REFERENCES users(id),               -- set by the doctor after accepting
+    status      VARCHAR(10) NOT NULL DEFAULT 'PENDING'
+        CHECK (status IN ('PENDING','ACCEPTED','REJECTED')),
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    decided_at  TIMESTAMPTZ,
+    UNIQUE (patient_id, doctor_id),
+    CHECK (patient_id <> doctor_id),
+    CHECK (nurse_id IS NULL OR status = 'ACCEPTED')
 );
 
--- 2. approval_requests (Phase 2: Three-Level Admin Approval; Phase 4: Restricted Access Requests)
-CREATE TABLE IF NOT EXISTS approval_requests (
-    id                  BIGSERIAL PRIMARY KEY,
-    request_type        VARCHAR(32)  NOT NULL, -- REGISTRATION, RESTRICTED_ACCESS
-    target_user_id      BIGINT       NOT NULL REFERENCES users(id),
-    requested_by_id     BIGINT       REFERENCES users(id),
-    medical_record_id   BIGINT,                -- Populated for RESTRICTED_ACCESS requests (Phase 4)
-    status              VARCHAR(32)  NOT NULL DEFAULT 'PENDING', -- PENDING, APPROVED, REJECTED, EXPIRED
-    reason              TEXT,
-    expires_at          TIMESTAMPTZ,           -- Time-limited expiry for restricted medical record access
-    created_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    updated_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+CREATE TABLE medical_records (
+    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    patient_id  BIGINT NOT NULL REFERENCES users(id),
+    doctor_id   BIGINT NOT NULL REFERENCES users(id),      -- the doctor who wrote it
+    title       VARCHAR(160) NOT NULL,
+    details     TEXT NOT NULL,
+    restricted  BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX medical_records_patient ON medical_records (patient_id);
+
+-- One table for both kinds of request, so all voting uses the same code
+CREATE TABLE approval_requests (
+    id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    type         VARCHAR(20) NOT NULL CHECK (type IN ('ACCOUNT','SPECIAL_ACCESS')),
+    requester_id BIGINT NOT NULL REFERENCES users(id),
+    record_id    BIGINT REFERENCES medical_records(id),    -- SPECIAL_ACCESS only
+    reason       TEXT,                                     -- why access is needed
+    status       VARCHAR(10) NOT NULL DEFAULT 'PENDING'
+        CHECK (status IN ('PENDING','APPROVED','REJECTED')),
+    expires_at   TIMESTAMPTZ,                              -- set when special access is approved
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK ((type = 'ACCOUNT' AND record_id IS NULL)
+        OR (type = 'SPECIAL_ACCESS' AND record_id IS NOT NULL)),
+    CHECK (type <> 'SPECIAL_ACCESS' OR status <> 'APPROVED' OR expires_at IS NOT NULL)
 );
 
--- 3. approval_votes (Phase 2: Individual Administrator Decisions)
-CREATE TABLE IF NOT EXISTS approval_votes (
-    id                  BIGSERIAL PRIMARY KEY,
-    approval_request_id BIGINT       NOT NULL REFERENCES approval_requests(id),
-    admin_user_id       BIGINT       NOT NULL REFERENCES users(id),
-    decision            VARCHAR(16)  NOT NULL, -- APPROVED, REJECTED
-    reason              TEXT,                  -- Required when decision = REJECTED
-    decided_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    CONSTRAINT uq_approval_vote_per_admin UNIQUE (approval_request_id, admin_user_id)
+CREATE TABLE approval_votes (
+    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    request_id  BIGINT NOT NULL REFERENCES approval_requests(id),
+    admin_id    BIGINT NOT NULL REFERENCES users(id),
+    decision    VARCHAR(10) NOT NULL CHECK (decision IN ('APPROVE','REJECT')),
+    reason      TEXT,
+    voted_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (request_id, admin_id),                         -- one vote per admin
+    CHECK (decision = 'APPROVE' OR length(trim(coalesce(reason, ''))) > 0)
 );
 
--- 4. connections (Phase 3: Patient-Doctor Connections and Nurse Assignment)
-CREATE TABLE IF NOT EXISTS connections (
-    id                  BIGSERIAL PRIMARY KEY,
-    patient_id          BIGINT       NOT NULL REFERENCES users(id),
-    doctor_id           BIGINT       NOT NULL REFERENCES users(id),
-    assigned_nurse_id   BIGINT       REFERENCES users(id),
-    status              VARCHAR(32)  NOT NULL DEFAULT 'PENDING', -- PENDING, ACCEPTED, REJECTED
-    created_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    updated_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+CREATE TABLE dose_readings (
+    id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    person_id     BIGINT NOT NULL REFERENCES users(id),
+    amount_msv    NUMERIC(8,3) NOT NULL CHECK (amount_msv > 0),
+    reading_date  DATE NOT NULL,
+    note          TEXT
 );
+CREATE INDEX dose_readings_person_date ON dose_readings (person_id, reading_date);
 
--- 5. medical_records (Phase 4: Medical Records and Restricted Access)
-CREATE TABLE IF NOT EXISTS medical_records (
-    id                  BIGSERIAL PRIMARY KEY,
-    patient_id          BIGINT       NOT NULL REFERENCES users(id),
-    created_by_doctor_id BIGINT      NOT NULL REFERENCES users(id),
-    title               VARCHAR(200) NOT NULL,
-    summary             TEXT         NOT NULL,
-    classification      VARCHAR(32)  NOT NULL DEFAULT 'NORMAL', -- NORMAL, RESTRICTED
-    created_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    updated_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+CREATE TABLE audit_log (
+    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id     BIGINT REFERENCES users(id),               -- empty when the email is unknown
+    action      VARCHAR(40) NOT NULL,                      -- for example LOGIN_FAILED, RECORD_VIEWED
+    target_type VARCHAR(40),
+    target_id   BIGINT,
+    details     TEXT,                                      -- no medical text or passwords here
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE INDEX audit_log_user_action_time ON audit_log (user_id, action, created_at);
 
--- 6. dose_readings (Phase 5: Radiation Safety)
--- Note: Cumulative totals and GREEN/AMBER/RED statuses are calculated dynamically
--- by the backend rather than persisted on this table.
-CREATE TABLE IF NOT EXISTS dose_readings (
-    id                  BIGSERIAL PRIMARY KEY,
-    person_id           BIGINT        NOT NULL REFERENCES users(id),
-    recorded_by_id      BIGINT        REFERENCES users(id),
-    amount_msv          NUMERIC(10,3) NOT NULL CHECK (amount_msv > 0),
-    reading_date        DATE          NOT NULL,
-    note                TEXT,
-    created_at          TIMESTAMPTZ   NOT NULL DEFAULT NOW()
-);
-
--- 7. audit_log (Phase 6: Append-Only Activity History and Security Alerts)
--- Note: Application permissions must keep this table append-only.
-CREATE TABLE IF NOT EXISTS audit_log (
-    id                  BIGSERIAL PRIMARY KEY,
-    actor_user_id       BIGINT       REFERENCES users(id),
-    event_type          VARCHAR(64)  NOT NULL,
-    target_entity       VARCHAR(64),
-    target_entity_id    BIGINT,
-    outcome             VARCHAR(32)  NOT NULL, -- SUCCESS, FAILURE, ALERT
-    details             TEXT,
-    created_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW()
-);
-
--- TODO(Phase 2-6): Add foreign key constraint from approval_requests.medical_record_id
---                  to medical_records(id) and add query performance indexes once query
---                  patterns are finalised by each module owner.
+-- Activity history can be added to, but not edited or deleted
+CREATE FUNCTION block_audit_change() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'audit_log is append-only';
+END;
+$$;
+CREATE TRIGGER audit_log_append_only
+    BEFORE UPDATE OR DELETE ON audit_log
+    FOR EACH ROW EXECUTE FUNCTION block_audit_change();

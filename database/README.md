@@ -1,27 +1,51 @@
 # SafeCare Space Database
 
-This directory holds the shared PostgreSQL database schema for **SafeCare Space**.
+This directory holds the shared PostgreSQL database files for **SafeCare Space**. The database is hosted on Neon.
+
+| File | Purpose |
+|---|---|
+| `schema.sql` | Creates all seven tables |
+| `seed.sql` | Adds made-up people and data for testing |
+| `changes/` | Numbered files for changes made after the first setup |
 
 ## Shared Tables
 
 | Table | Primary Phase | Purpose |
 |---|---|---|
-| `users` | Phase 1 | Stores user identity, role, BCrypt password hash, account status, and doctor certificate reference. |
-| `approval_requests` | Phase 2 / Phase 4 | Tracks registration and restricted-access approval requests, including expiry timestamps. |
+| `users` | Phase 1 | Stores user identity, role, BCrypt password hash, account status, and the doctor's licence number and certificate image. |
+| `approval_requests` | Phase 2 / Phase 4 | Tracks `ACCOUNT` and `SPECIAL_ACCESS` approval requests, including when special access expires. |
 | `approval_votes` | Phase 2 | Stores individual administrator votes (one vote per admin per request, rejection reason, timestamp). |
 | `connections` | Phase 3 | Stores patient–doctor relationship status and assigned nurse. |
-| `medical_records` | Phase 4 | Stores patient medical records with `NORMAL` or `RESTRICTED` classification. |
+| `medical_records` | Phase 4 | Stores patient medical records. `restricted` is `false` for normal records and `true` for restricted ones. |
 | `dose_readings` | Phase 5 | Stores individual radiation exposure readings (`amount_msv > 0`, `reading_date`, optional `note`). Totals and colour status are computed dynamically by the backend. |
-| `audit_log` | Phase 6 | Append-only activity and security event log. |
+| `audit_log` | Phase 6 | Append-only activity and security event log. The database blocks edits and deletes. |
 
 ## Rules for Team Members
 
-1. Do not modify `schema.sql` without coordinating with the team lead and notifying all module owners.
-2. Never store plaintext passwords, real patient data, or database credentials in this directory.
-3. Configure database credentials exclusively via environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`).
+1. Do not modify `schema.sql` without telling the whole team. Changes go through a pull request.
+2. Never store plaintext passwords, real patient data or database credentials in this directory. The only exception is the shared demo password in `seed.sql`, which must be changed before the site goes online.
+3. Set database credentials only through environment variables: `DB_URL`, `DB_USER` and `DB_PASSWORD`.
+4. Test on your own Neon branch. Change `production` only after the team agrees.
+5. Never run `schema.sql` or `seed.sql` again on a database that already has the tables.
 
-## Applying the Schema (Local PostgreSQL)
+## Using the Database (Neon)
 
-```bash
-psql -U <db_username> -d safecare_space -f database/schema.sql
+The tables and sample data are already on `production` and on every team member's branch, so nothing needs to be applied.
+
+1. Open the SafeCare Space project in Neon and choose your own branch at the top left.
+2. Open **SQL Editor** and run:
+
+```sql
+SELECT COUNT(*) FROM users;
 ```
+
+The result should be 10, unless you have added or removed people on your branch.
+
+## Changing the Database
+
+1. Save the SQL in a numbered file, such as `database/changes/001_add_phone_to_users.sql`.
+2. Run it on your own branch and test.
+3. Make the same change in `schema.sql`.
+4. Open a pull request and wait for approval.
+5. After merging, create a backup branch from `production` in Neon, then run the file once on `production`.
+6. Tell the team, so everyone can run the same file on their own branch.
