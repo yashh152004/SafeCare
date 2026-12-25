@@ -24,7 +24,7 @@ This directory holds the shared PostgreSQL database files for **SafeCare Space**
 
 1. Do not modify `schema.sql` without telling the whole team. Changes go through a pull request.
 2. Never store plaintext passwords, real patient data or database credentials in this directory. The only exception is the shared demo password in `seed.sql`, which must be changed before the site goes online.
-3. Set database credentials only through environment variables: `DB_URL`, `DB_USER` and `DB_PASSWORD`.
+3. Set database credentials only through environment variables: `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`.
 4. Test on your own Neon branch. Change `production` only after the team agrees.
 5. Never run `schema.sql` or `seed.sql` again on a database that already has the tables.
 
