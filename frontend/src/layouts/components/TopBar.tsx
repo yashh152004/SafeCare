@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, BellIcon, Button, LogoutIcon, MenuIcon } from '@/components/common';
-import { ALL_USER_ROLES, ROLE_HOME_ROUTE, ROLE_METADATA, ROUTES } from '@/constants';
+import { ROLE_METADATA, ROUTES } from '@/constants';
 import { useAuth } from '@/hooks';
-import type { UserRole } from '@/types';
-import { isDevRolePreviewEnabled } from '@/utils';
 
 export interface TopBarProps {
   pageTitle: string;
@@ -13,10 +11,10 @@ export interface TopBarProps {
 
 /**
  * Reusable Dashboard TopBar containing mobile drawer trigger, page context,
- * notification placeholder, user profile menu, and logout action placeholder.
+ * notification placeholder, user profile menu, and real logout action.
  */
 export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
-  const { user, logout, isDevPreviewSession, enterDevPreviewRole } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [openMenu, setOpenMenu] = useState<'notifications' | 'profile' | null>(null);
 
@@ -25,18 +23,17 @@ export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
   }
 
   const roleMeta = ROLE_METADATA[user.role];
-  const initials = roleMeta.shortLabel.slice(0, 2).toUpperCase();
+  const initials = user.fullName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('') || roleMeta.shortLabel.slice(0, 2).toUpperCase();
 
   const handleLogout = async () => {
     setOpenMenu(null);
     await logout();
-    navigate(ROUTES.LOGIN);
-  };
-
-  const handleSwitchPreviewRole = (nextRole: UserRole) => {
-    enterDevPreviewRole(nextRole);
-    setOpenMenu(null);
-    navigate(ROLE_HOME_ROUTE[nextRole]);
+    navigate(ROUTES.LOGIN, { replace: true });
   };
 
   return (
@@ -54,7 +51,6 @@ export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
       </div>
 
       <div className="sc-topbar__actions">
-        {/* Notification Placeholder */}
         <button
           type="button"
           className="sc-icon-btn"
@@ -67,7 +63,6 @@ export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
           <BellIcon size={18} />
         </button>
 
-        {/* User Profile Menu Placeholder */}
         <button
           type="button"
           className="sc-profile-trigger"
@@ -75,10 +70,9 @@ export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
           onClick={() => setOpenMenu((prev) => (prev === 'profile' ? null : 'profile'))}
         >
           <span className="sc-avatar">{initials}</span>
-          <span>{roleMeta.label}</span>
+          <span>{user.fullName}</span>
         </button>
 
-        {/* Logout Action Placeholder */}
         <Button variant="secondary" size="sm" onClick={handleLogout}>
           <LogoutIcon size={15} />
           <span>Logout</span>
@@ -112,37 +106,10 @@ export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
               </div>
             </div>
 
-            {isDevPreviewSession && isDevRolePreviewEnabled() && (
-              <div className="sc-dropdown__body">
-                <div
-                  style={{
-                    fontSize: 'var(--font-size-xs)',
-                    fontWeight: 600,
-                    marginBottom: 'var(--space-2)',
-                    color: 'var(--color-navy-900)',
-                  }}
-                >
-                  Dev Preview: Switch Role
-                </div>
-                <div className="sc-row" style={{ gap: 'var(--space-1)' }}>
-                  {ALL_USER_ROLES.map((r) => (
-                    <Button
-                      key={r}
-                      size="sm"
-                      variant={r === user.role ? 'primary' : 'secondary'}
-                      onClick={() => handleSwitchPreviewRole(r)}
-                    >
-                      {ROLE_METADATA[r].shortLabel}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            )}
-
             <div className="sc-dropdown__footer">
               <Button variant="secondary" size="sm" fullWidth onClick={handleLogout}>
                 <LogoutIcon size={14} />
-                <span>Sign out (Placeholder)</span>
+                <span>Sign Out</span>
               </Button>
             </div>
           </div>

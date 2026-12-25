@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Badge, Button, Card } from '@/components/common';
 import { ALL_USER_ROLES, ROLE_METADATA, ROUTES } from '@/constants';
-import { DevRolePreviewPanel } from '@/features/authentication';
 
 const PLATFORM_PILLARS = [
   {
@@ -42,16 +41,13 @@ const PLATFORM_PILLARS = [
   },
 ];
 
-/**
- * Public Landing Page Placeholder (Phase 1).
- */
 export function LandingPage() {
   return (
     <div className="sc-stack">
       <section className="sc-card">
         <div className="sc-card__body sc-stack">
           <div className="sc-row">
-            <Badge variant="info">Phase 1 Foundation</Badge>
+            <Badge variant="info">Phase 1A — Authentication Ready</Badge>
             <Badge variant="neutral">Healthcare &amp; Radiation Safety</Badge>
           </div>
 
@@ -90,7 +86,7 @@ export function LandingPage() {
 
       <section className="sc-stack-sm">
         <h2 style={{ fontSize: 'var(--font-size-xl)', color: 'var(--color-navy-900)' }}>
-          Planned Platform Modules
+          Platform Modules
         </h2>
         <div className="sc-grid-3">
           {PLATFORM_PILLARS.map((pillar) => (
@@ -124,8 +120,6 @@ export function LandingPage() {
           })}
         </div>
       </section>
-
-      <DevRolePreviewPanel />
     </div>
   );
 }

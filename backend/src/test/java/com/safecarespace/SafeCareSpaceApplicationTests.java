@@ -1,8 +1,14 @@
 package com.safecarespace;
 
-/**
- * Placeholder test package for SafeCare Space backend tests.
- * TODO(Phase 1+): Add Spring Boot context, security, and module unit/integration tests.
- */
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
+@SpringBootTest
+@ActiveProfiles("test")
 class SafeCareSpaceApplicationTests {
+
+    @Test
+    void contextLoads() {
+    }
 }

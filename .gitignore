@@ -2,6 +2,13 @@
 node_modules/
 frontend/node_modules/
 
+# Local build/package caches (e.g., when redirecting cache off C: drive)
+.cache/
+
+# Private certificate uploads in local dev
+backend/private-storage/
+private-storage/
+
 # Frontend build & caches
 frontend/dist/
 frontend/dist-ssr/

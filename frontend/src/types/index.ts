@@ -2,15 +2,10 @@
  * SafeCare Space — Shared Domain Types & Contracts
  *
  * IMPORTANT:
- * Do NOT duplicate User, UserRole, or other shared types inside feature folders.
+ * Do NOT duplicate User, UserRole, or AccountStatus inside feature folders.
  * Import these shared definitions from '@/types'.
  */
 
-/**
- * Supported application roles matching the six role-based dashboards.
- * Note: The three independent administrators (Admin 1, Admin 2, Admin 3) share the
- * 'ADMIN' role and dashboard, distinguished by their account ID and optional adminSlot.
- */
 export type UserRole =
   | 'ADMIN'
   | 'PATIENT'
@@ -18,6 +13,9 @@ export type UserRole =
   | 'NURSE'
   | 'SAFETY_OFFICER'
   | 'ASTRONAUT';
+
+/** Roles allowed to register via the public registration workflow (ADMIN excluded). */
+export type PublicRegistrableRole = Exclude<UserRole, 'ADMIN'>;
 
 export type AccountStatus =
   | 'PENDING_APPROVAL'
@@ -39,19 +37,25 @@ export type RecordClassification = 'NORMAL' | 'RESTRICTED';
 
 export type RadiationStatus = 'GREEN' | 'AMBER' | 'RED';
 
+/**
+ * Safe authenticated user profile contract matching backend UserProfileResponse.
+ * Never includes passwordHash or private certificateReference.
+ */
 export interface User {
   id: string;
   fullName: string;
   email: string;
+  phone: string;
   role: UserRole;
   accountStatus: AccountStatus;
-  /** Optional 1 | 2 | 3 identifier for the three independent admin accounts */
-  adminSlot?: 1 | 2 | 3;
-  /** Doctor licence number (applicable when role === 'DOCTOR') */
-  licenceNumber?: string;
-  /** Secure reference to uploaded certificate (applicable when role === 'DOCTOR') */
-  certificateRef?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  registrationNumber?: string;
+  specialisation?: string;
+  qualification?: string;
+  organisation?: string;
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ApprovalRequest {
@@ -140,7 +144,6 @@ export interface NavigationItem {
   label: string;
   path: string;
   icon: NavIconName;
-  /** Phase tag shown for team clarity during phased development */
   phaseTag?: string;
 }
 
@@ -151,7 +154,8 @@ export interface BreadcrumbItem {
 
 export interface ApiErrorResponse {
   status: number;
-  message: string;
   code?: string;
+  message: string;
+  fieldErrors?: Record<string, string>;
   timestamp?: string;
 }

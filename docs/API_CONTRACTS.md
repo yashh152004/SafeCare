@@ -6,14 +6,17 @@ All frontend modules communicate with the Spring Boot backend through the shared
 
 ---
 
-## Phase 1 — Authentication (`com.safecarespace.auth`)
+## Phase 1A — Authentication & Self-Service Profile (`com.safecarespace.auth`, `com.safecarespace.user`) — Implemented
 
 | Method | Path | Permitted Role(s) | Responsibility |
 |---|---|---|---|
-| `POST` | `/auth/register` | Public | Register a new user across any supported role (includes licence number and certificate file upload for `DOCTOR`). Account starts as `PENDING_APPROVAL` and creates a registration approval request. |
-| `POST` | `/auth/login` | Public | Verify credentials via BCrypt, confirm `account_status == ACTIVE` (all 3 admin approvals complete), issue JWT, and log success/failure to `audit_log`. |
-| `GET` | `/auth/me` | Authenticated | Return current server-verified user profile, role, and account status. |
-| `POST` | `/auth/logout` | Authenticated | Optional logout notification / audit event recording. |
+| `POST` | `/api/auth/register` | Public | Register a new non-admin user (`PATIENT`, `DOCTOR`, `NURSE`, `SAFETY_OFFICER`, `ASTRONAUT`) via `multipart/form-data` (or JSON for non-doctors). Validates common & role-specific fields, stores doctor JPG/JPEG/PNG certificates privately, hashes password with BCrypt, and sets `account_status = PENDING_APPROVAL`. Returns `201 Created` without starting a session. |
+| `POST` | `/api/auth/login` | Public | Verify email & BCrypt password (`401` generic error on mismatch), check `account_status` (`403` for `PENDING_APPROVAL`, `REJECTED`, `SUSPENDED`), issue signed HS256 JWT in `HttpOnly` cookie (`SAFECARE_AUTH`) + `XSRF-TOKEN` cookie, and return safe `UserProfileResponse`. |
+| `POST` | `/api/auth/logout` | Public / Authenticated | Revoke the active JWT `jti` immediately and clear the `SAFECARE_AUTH` cookie. |
+| `GET` | `/api/auth/me` | Authenticated | Return current server-verified safe user profile (`UserProfileResponse`, never returns `passwordHash` or `certificateReference`). |
+| `GET` | `/api/users/me` | Authenticated | Retrieve the authenticated user's own safe profile. |
+| `PUT` | `/api/users/me` | Authenticated (CSRF protected) | Update permitted self-service profile fields; strictly blocks modification of `role`, `accountStatus`, `email`, `passwordHash`, and `certificateReference`. |
+| `PUT` | `/api/users/me/password` | Authenticated (CSRF protected) | Verify current password via BCrypt, validate new strong password & confirmation, and update BCrypt hash. |
 
 ---
 

@@ -11,11 +11,11 @@ import {
 import './layouts.css';
 
 /**
- * Shared authenticated dashboard layout used across all six user roles.
- * Sidebar items are dynamically loaded from the central role navigation registry.
+ * Shared authenticated dashboard layout shell.
+ * Full role-based dashboard functionality and access matrix are completed in Phase 1B.
  */
 export function DashboardLayout() {
-  const { user, isDevPreviewSession } = useAuth();
+  const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const activeRole = user?.role ?? 'PATIENT';
@@ -37,16 +37,6 @@ export function DashboardLayout() {
 
       <div className="sc-dashboard__shell">
         <TopBar pageTitle={pageTitle} onOpenSidebar={() => setSidebarOpen(true)} />
-
-        {isDevPreviewSession && (
-          <div className="sc-dashboard__dev-banner" role="note">
-            <span>
-              <strong>Phase 1 Development Preview Mode:</strong> Viewing role layout without
-              backend authentication. Real JWT auth &amp; backend permission enforcement will be
-              connected in Phase 1.
-            </span>
-          </div>
-        )}
 
         <main className="sc-dashboard__content">
           <DashboardBreadcrumbsBar items={breadcrumbs} />

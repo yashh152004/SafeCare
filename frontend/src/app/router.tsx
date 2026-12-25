@@ -12,7 +12,7 @@ import {
 } from '@/dashboards';
 import { ActivityHistoryPage } from '@/features/activity-history';
 import { ApprovalHistoryPage, PendingRequestsPage } from '@/features/approvals';
-import { LoginPage, RegisterPage } from '@/features/authentication';
+import { LoginPage, PendingApprovalPage, RegistrationPage } from '@/features/authentication';
 import { CertificateReviewPage } from '@/features/certificate-verification';
 import {
   DoctorRecordsPage,
@@ -116,7 +116,8 @@ export const router = createBrowserRouter([
     element: <AuthLayout />,
     children: [
       { path: ROUTES.LOGIN, element: <LoginPage /> },
-      { path: ROUTES.REGISTER, element: <RegisterPage /> },
+      { path: ROUTES.REGISTER, element: <RegistrationPage /> },
+      { path: ROUTES.PENDING_APPROVAL, element: <PendingApprovalPage /> },
     ],
   },
 

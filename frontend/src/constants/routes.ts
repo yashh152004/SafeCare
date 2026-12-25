@@ -8,6 +8,7 @@ export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
   REGISTER: '/register',
+  PENDING_APPROVAL: '/pending-approval',
   UNAUTHORIZED: '/unauthorized',
 
   ADMIN: {
