@@ -1,24 +1,50 @@
-import { Link, Outlet } from 'react-router-dom';
-import { BrandShieldIcon, Button } from '@/components/common';
-import { ROUTES } from '@/constants';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { BrandShieldIcon } from '@/components/common';
+import { isValidUserRole, ROLE_HOME_ROUTE, ROUTES } from '@/constants';
+import { useAuth } from '@/hooks';
 import './layouts.css';
 
 /**
- * Reusable authentication layout for Login and Registration placeholder screens.
+ * Clean warm-parchment layout for Registration, Login, and Pending Approval screens.
+ * Redirects already-authenticated active users straight to their dashboard.
  */
 export function AuthLayout() {
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const { pathname } = useLocation();
+
+  const isAuthEntryPath =
+    pathname === ROUTES.HOME || pathname === ROUTES.LOGIN || pathname === ROUTES.REGISTER;
+
+  if (
+    !isLoading &&
+    isAuthenticated &&
+    user &&
+    user.accountStatus === 'ACTIVE' &&
+    isValidUserRole(user.role) &&
+    isAuthEntryPath
+  ) {
+    return <Navigate to={ROLE_HOME_ROUTE[user.role]} replace />;
+  }
+
+  const isLoginPage = pathname === ROUTES.LOGIN;
+
   return (
     <div className="sc-auth">
       <header className="sc-auth__header">
         <Link to={ROUTES.HOME} className="sc-brand">
-          <BrandShieldIcon size={28} />
+          <BrandShieldIcon size={24} />
           <span>SafeCare Space</span>
         </Link>
-        <Link to={ROUTES.HOME}>
-          <Button variant="ghost" size="sm">
-            Back to Overview
-          </Button>
-        </Link>
+
+        {isLoginPage ? (
+          <Link to={ROUTES.REGISTER} className="sc-auth__switch-link">
+            Don&apos;t have an account? Create one
+          </Link>
+        ) : (
+          <Link to={ROUTES.LOGIN} className="sc-auth__switch-link">
+            Already have an account? Log in
+          </Link>
+        )}
       </header>
 
       <main className="sc-auth__main">
@@ -28,8 +54,7 @@ export function AuthLayout() {
       </main>
 
       <footer className="sc-auth__footer">
-        All new SafeCare Space accounts require three independent administrator approvals prior to
-        activation.
+        SafeCare Space — Secure Healthcare &amp; Radiation Safety Management
       </footer>
     </div>
   );

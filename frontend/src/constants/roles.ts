@@ -61,6 +61,12 @@ export const ALL_USER_ROLES: UserRole[] = [
   'ASTRONAUT',
 ];
 
+const VALID_ROLE_SET = new Set<string>(ALL_USER_ROLES);
+
+export function isValidUserRole(value: unknown): value is UserRole {
+  return typeof value === 'string' && VALID_ROLE_SET.has(value);
+}
+
 /**
  * Demonstration radiation safety thresholds defined in the project specification.
  * NOTE: These are demonstration reference constants only, not real-world clinical/mission limits.

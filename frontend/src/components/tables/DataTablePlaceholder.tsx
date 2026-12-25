@@ -4,12 +4,11 @@ export interface DataTablePlaceholderProps {
 }
 
 /**
- * Reusable table skeleton for placeholder pages in Phase 1.
- * No invented metrics or mock rows are displayed.
+ * Reusable empty-state table view.
  */
 export function DataTablePlaceholder({
   columns,
-  emptyMessage = 'No data loaded. Backend integration will be implemented in this module phase.',
+  emptyMessage = 'No records available yet.',
 }: DataTablePlaceholderProps) {
   return (
     <div className="sc-table-wrapper">

@@ -1,49 +1,99 @@
-import { Card, PageHeader, PlaceholderSection } from '@/components/common';
+import { Card, PageHeader, PlaceholderSection, Tabs, type TabItem } from '@/components/common';
+import { DataTablePlaceholder } from '@/components/tables';
 import { ROLE_METADATA } from '@/constants';
+import { DashboardProfileSummary } from '../components/DashboardProfileSummary';
 
-/**
- * Doctor Dashboard Placeholder.
- * TODO(Phase 3 & Phase 4): Connect incoming patient requests, nurse assignment overview,
- * and authorised patient medical record sections.
- */
 export function DoctorDashboardPage() {
+  const tabs: TabItem[] = [
+    {
+      id: 'overview',
+      label: 'Overview',
+      content: (
+        <div className="sc-stack">
+          <DashboardProfileSummary />
+          <div className="sc-grid-2">
+            <Card title="Patient Connections" subtitle="Requests and active roster">
+              <PlaceholderSection
+                title="No connected patients yet"
+                description="Incoming patient requests and nurse assignments can be managed in the tabs above."
+              />
+            </Card>
+            <Card title="Clinical Records" subtitle="Authorised patient records">
+              <PlaceholderSection
+                title="No recent records"
+                description="Create and view authorised patient records under the Medical Records tab."
+              />
+            </Card>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'requests',
+      label: 'Patient Requests',
+      content: (
+        <Card title="Incoming Connection Requests">
+          <DataTablePlaceholder
+            columns={['Patient', 'Requested At', 'Status', 'Actions']}
+            emptyMessage="No incoming patient connection requests."
+          />
+        </Card>
+      ),
+    },
+    {
+      id: 'patients',
+      label: 'My Patients & Nurses',
+      content: (
+        <div className="sc-stack">
+          <Card title="Connected Patients">
+            <DataTablePlaceholder
+              columns={['Patient', 'Connected Since', 'Assigned Nurse', 'Actions']}
+              emptyMessage="No connected patients yet."
+            />
+          </Card>
+          <Card title="Nurse Assignment" subtitle="Assign one authorised nurse per patient">
+            <PlaceholderSection
+              title="Care Team Assignment"
+              description="Select a connected patient above to assign or update their designated nurse."
+            />
+          </Card>
+        </div>
+      ),
+    },
+    {
+      id: 'records',
+      label: 'Medical Records',
+      content: (
+        <div className="sc-stack">
+          <Card title="Authorised Patient Records">
+            <DataTablePlaceholder
+              columns={['Patient', 'Title', 'Classification', 'Access Window', 'Updated At', 'Actions']}
+              emptyMessage="No authorised patient records to display."
+            />
+          </Card>
+          <div className="sc-grid-2">
+            <Card title="Add Medical Record">
+              <PlaceholderSection
+                title="New Clinical Record"
+                description="Add standard or restricted medical records for your connected patients."
+              />
+            </Card>
+            <Card title="Restricted Access Requests">
+              <PlaceholderSection
+                title="Temporary Access"
+                description="Request time-limited access to restricted patient medical records."
+              />
+            </Card>
+          </div>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <div className="sc-stack">
-      <PageHeader
-        title="Doctor Dashboard"
-        subtitle={ROLE_METADATA.DOCTOR.description}
-        phaseLabel="Foundation Placeholder"
-      />
-
-      <div className="sc-grid-2">
-        <Card title="Patient Roster & Requests" subtitle="Connections and single-nurse assignment">
-          <PlaceholderSection
-            title="Patient Management"
-            description="Reserved for accepting or rejecting patient connection requests, viewing connected patients, and assigning one nurse per patient."
-            phase="Phase 3"
-            folderPath="frontend/src/features/patient-doctor-connections/"
-            plannedItems={[
-              'Incoming patient connection requests',
-              'Active connected patients list',
-              'Assign one nurse per patient',
-            ]}
-          />
-        </Card>
-
-        <Card title="Clinical Records & Special Access" subtitle="Normal and restricted medical records">
-          <PlaceholderSection
-            title="Medical Record Workspace"
-            description="Reserved for creating and reviewing medical records for authorised patients and requesting time-limited access to restricted records."
-            phase="Phase 4"
-            folderPath="frontend/src/features/medical-records/"
-            plannedItems={[
-              'Add new patient medical records (NORMAL or RESTRICTED)',
-              'View authorised patient records',
-              'Submit time-limited restricted-record access requests',
-            ]}
-          />
-        </Card>
-      </div>
+      <PageHeader title="Doctor Dashboard" subtitle={ROLE_METADATA.DOCTOR.description} />
+      <Tabs items={tabs} defaultTabId="overview" ariaLabel="Doctor workspace sections" />
     </div>
   );
 }

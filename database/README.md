@@ -1,4 +1,4 @@
-# SafeCare Space Database
+# SafeCare Space Database — Phase 1A Configuration
 
 This directory holds the shared PostgreSQL database files for **SafeCare Space**. The database is hosted on Neon.
 
@@ -8,9 +8,11 @@ This directory holds the shared PostgreSQL database files for **SafeCare Space**
 | `seed.sql` | Adds made-up people and data for testing |
 | `changes/` | Numbered files for changes made after the first setup |
 
-## Shared Tables
+## Phase 1A Schema (`schema.sql`)
 
-| Table | Primary Phase | Purpose |
+Phase 1A defines the `users` table with `UUID` primary keys:
+
+| Column | Type | Notes |
 |---|---|---|
 | `users` | Phase 1 | Stores user identity, role, BCrypt password hash, account status, and the doctor's licence number and certificate image. |
 | `approval_requests` | Phase 2 / Phase 4 | Tracks `ACCOUNT` and `SPECIAL_ACCESS` approval requests, including when special access expires. |
@@ -20,7 +22,7 @@ This directory holds the shared PostgreSQL database files for **SafeCare Space**
 | `dose_readings` | Phase 5 | Stores individual radiation exposure readings (`amount_msv > 0`, `reading_date`, optional `note`). Totals and colour status are computed dynamically by the backend. |
 | `audit_log` | Phase 6 | Append-only activity and security event log. The database blocks edits and deletes. |
 
-## Rules for Team Members
+## Integration Note for Phases 2–6
 
 1. Do not modify `schema.sql` without telling the whole team. Changes go through a pull request.
 2. Never store plaintext passwords, real patient data or database credentials in this directory. The only exception is the shared demo password in `seed.sql`, which must be changed before the site goes online.

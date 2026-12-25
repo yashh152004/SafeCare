@@ -1,52 +1,68 @@
-import { Card, PageHeader, PlaceholderSection } from '@/components/common';
+import { Card, PageHeader, PlaceholderSection, Tabs, type TabItem } from '@/components/common';
 import { Alert } from '@/components/feedback';
+import { DataTablePlaceholder } from '@/components/tables';
 import { ROLE_METADATA } from '@/constants';
+import { DashboardProfileSummary } from '../components/DashboardProfileSummary';
 
-/**
- * Astronaut Dashboard Placeholder.
- * TODO(Phase 5): Fetch personal career radiation summary and readings via GET /doses/me.
- */
 export function AstronautDashboardPage() {
+  const tabs: TabItem[] = [
+    {
+      id: 'overview',
+      label: 'Overview',
+      content: (
+        <div className="sc-stack">
+          <DashboardProfileSummary />
+          <Alert variant="info" title="Career Exposure Monitoring">
+            Mission radiation readings are tracked across your cumulative career exposure profile
+            and logged by authorised Safety Officers.
+          </Alert>
+          <div className="sc-grid-2">
+            <Card title="Career Exposure Status" subtitle="Cumulative career total">
+              <PlaceholderSection
+                title="No exposure summary available yet"
+                description="Your cumulative career radiation total and colour status will appear here once readings are logged."
+              />
+            </Card>
+            <Card title="Mission Readings" subtitle="Personal dose log">
+              <PlaceholderSection
+                title="No mission readings recorded"
+                description="Individual post-mission dose readings will appear under My Radiation History."
+              />
+            </Card>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'career-exposure',
+      label: 'Career Exposure',
+      content: (
+        <Card title="Personal Career Exposure Status">
+          <PlaceholderSection
+            title="No exposure total recorded yet"
+            description="Your cumulative career radiation exposure total (mSv) and demonstration safety colour status will display here once a Safety Officer enters mission readings."
+          />
+        </Card>
+      ),
+    },
+    {
+      id: 'history',
+      label: 'My Radiation History',
+      content: (
+        <Card title="Personal Dose Readings">
+          <DataTablePlaceholder
+            columns={['Reading Date', 'Amount (mSv)', 'Recorded By', 'Notes']}
+            emptyMessage="No personal radiation readings have been recorded yet."
+          />
+        </Card>
+      ),
+    },
+  ];
+
   return (
     <div className="sc-stack">
-      <PageHeader
-        title="Astronaut Dashboard"
-        subtitle={ROLE_METADATA.ASTRONAUT.description}
-        phaseLabel="Foundation Placeholder"
-      />
-
-      <Alert variant="info" title="Career Exposure Tracking Scope">
-        Astronaut exposure is tracked across the whole career using project demonstration thresholds
-        (400 mSv Amber, 600 mSv Red). Calculations are performed dynamically by the backend.
-      </Alert>
-
-      <div className="sc-grid-2">
-        <Card title="Career Exposure Status" subtitle="GET /doses/me summary placeholder">
-          <PlaceholderSection
-            title="Career Radiation Total & Status"
-            description="Reserved for displaying your backend-computed cumulative career exposure in mSv and GREEN, AMBER, or RED status."
-            phase="Phase 5"
-            folderPath="frontend/src/features/radiation-safety/"
-            plannedItems={[
-              'Cumulative career radiation total (mSv)',
-              'Demonstration colour status indicator and clearance notice',
-            ]}
-          />
-        </Card>
-
-        <Card title="Personal Reading History" subtitle="Mission dose entries recorded by Safety Officers">
-          <PlaceholderSection
-            title="My Radiation Readings"
-            description="Reserved for listing individual radiation readings recorded after missions. Read-only for authenticated users."
-            phase="Phase 5"
-            folderPath="frontend/src/features/radiation-safety/"
-            plannedItems={[
-              'Chronological reading table (date, amount in mSv, notes)',
-              'Strict personal scope enforced by backend endpoint /doses/me',
-            ]}
-          />
-        </Card>
-      </div>
+      <PageHeader title="Astronaut Dashboard" subtitle={ROLE_METADATA.ASTRONAUT.description} />
+      <Tabs items={tabs} defaultTabId="overview" ariaLabel="Astronaut workspace sections" />
     </div>
   );
 }

@@ -10,4 +10,15 @@ export { PlaceholderSection } from './PlaceholderSection';
 export type { PlaceholderSectionProps } from './PlaceholderSection';
 export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
-export { BrandShieldIcon, NavIcon, BellIcon, LogoutIcon, MenuIcon, CloseIcon } from './Icons';
+export { Tabs } from './Tabs';
+export type { TabsProps, TabItem } from './Tabs';
+export {
+  BrandShieldIcon,
+  NavIcon,
+  BellIcon,
+  LogoutIcon,
+  MenuIcon,
+  CloseIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from './Icons';

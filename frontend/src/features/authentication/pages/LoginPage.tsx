@@ -1,72 +1,120 @@
-import type { FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Card } from '@/components/common';
-import { Alert } from '@/components/feedback';
-import { FormField, Input } from '@/components/forms';
-import { ROUTES } from '@/constants';
-import { DevRolePreviewPanel } from '../components/DevRolePreviewPanel';
-import { useAuthPlaceholderNotice } from '../hooks/useAuthPlaceholderNotice';
+import { ALL_USER_ROLES, ROLE_METADATA, ROUTES } from '@/constants';
+import { apiClient } from '@/services/api';
+import type { UserRole } from '@/types';
+import { classNames } from '@/utils';
+import { LoginForm } from '../components/LoginForm';
+import '../components/auth.css';
 
-/**
- * Login Page Structural Placeholder (Phase 1).
- * TODO(Phase 1): Implement real form validation, POST /auth/login call,
- * pending-approval messaging, JWT storage, and role-based post-login redirect.
- */
+type ServerHealth = 'checking' | 'online' | 'offline';
+
 export function LoginPage() {
-  const { notice, showNotConnectedNotice } = useAuthPlaceholderNotice();
+  const [serverHealth, setServerHealth] = useState<ServerHealth>('checking');
+  const [selectedRoleGuide, setSelectedRoleGuide] = useState<UserRole>('DOCTOR');
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    showNotConnectedNotice('Sign in');
-  };
+  useEffect(() => {
+    let active = true;
+    apiClient
+      .get('/auth/me')
+      .then(() => {
+        if (active) setServerHealth('online');
+      })
+      .catch((err) => {
+        if (!active) return;
+        // Receiving an HTTP response (e.g., 401 Unauthorized) confirms the backend is live and reachable
+        if (err && typeof err === 'object' && 'response' in err && err.response) {
+          setServerHealth('online');
+        } else {
+          setServerHealth('offline');
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const guideMeta = ROLE_METADATA[selectedRoleGuide];
 
   return (
     <div>
-      <Card
-        title="Sign in to SafeCare Space"
-        subtitle="Access is granted only to active accounts approved by all three administrators."
-        headerAction={<Badge variant="info">Phase 1 Placeholder</Badge>}
-        footer={
-          <div className="sc-row-between" style={{ fontSize: 'var(--font-size-sm)' }}>
-            <span style={{ color: 'var(--color-text-secondary)' }}>Need an account?</span>
-            <Link to={ROUTES.REGISTER} style={{ fontWeight: 600 }}>
-              Submit Registration Request
-            </Link>
+      <div className="sc-auth-heading">
+        <div className="sc-row-between">
+          <div>
+            <h1 className="sc-auth-heading__title">Log in to SafeCare Space</h1>
+            <p className="sc-auth-heading__subtitle">
+              Enter your verified email and password to open your role workspace.
+            </p>
           </div>
-        }
-      >
-        <form onSubmit={handleSubmit} className="sc-stack">
-          {notice && (
-            <Alert variant="info" title="Authentication Not Connected">
-              {notice}
-            </Alert>
-          )}
-
-          <FormField id="login-email" label="Email Address" required>
-            <Input
-              id="login-email"
-              type="email"
-              placeholder="name@hospital.example"
-              autoComplete="email"
+          <div className="sc-status-pill" role="status" aria-live="polite">
+            <span
+              className={classNames(
+                'sc-status-dot',
+                serverHealth === 'online' && 'sc-status-dot--online',
+                serverHealth === 'offline' && 'sc-status-dot--offline'
+              )}
             />
-          </FormField>
+            <span>
+              {serverHealth === 'checking'
+                ? 'Checking server...'
+                : serverHealth === 'online'
+                  ? 'Server connected'
+                  : 'Server offline'}
+            </span>
+          </div>
+        </div>
+      </div>
 
-          <FormField id="login-password" label="Password" required>
-            <Input
-              id="login-password"
-              type="password"
-              placeholder="Enter password"
-              autoComplete="current-password"
-            />
-          </FormField>
+      <div className="sc-auth-split">
+        <section className="sc-auth-panel">
+          <h2 className="sc-auth-section-heading">Account credentials</h2>
+          <LoginForm />
+        </section>
 
-          <Button type="submit" variant="primary" fullWidth>
-            Sign In (Placeholder)
-          </Button>
-        </form>
-      </Card>
+        <aside className="sc-auth-panel sc-auth-panel--sticky" aria-label="Role access guide">
+          <h2 className="sc-auth-section-heading">What opens after login</h2>
+          <p
+            style={{
+              fontSize: 'var(--font-size-xs)',
+              color: 'var(--color-text-secondary)',
+              marginBottom: 'var(--space-3)',
+            }}
+          >
+            Select a role below to preview its access scope inside SafeCare Space:
+          </p>
 
-      <DevRolePreviewPanel />
+          <div className="sc-role-pills" role="tablist" aria-label="Role workspace preview">
+            {ALL_USER_ROLES.map((role) => (
+              <button
+                key={role}
+                type="button"
+                role="tab"
+                aria-selected={selectedRoleGuide === role}
+                onClick={() => setSelectedRoleGuide(role)}
+                className={classNames(
+                  'sc-role-pill',
+                  selectedRoleGuide === role && 'sc-role-pill--active'
+                )}
+              >
+                {ROLE_METADATA[role].shortLabel}
+              </button>
+            ))}
+          </div>
+
+          <div className="sc-workspace-guide" role="tabpanel">
+            <div className="sc-workspace-guide__title">{guideMeta.label} workspace</div>
+            <p className="sc-workspace-guide__desc">{guideMeta.description}</p>
+          </div>
+
+          <p className="sc-steps-note">
+            New to SafeCare Space?{' '}
+            <Link to={ROUTES.REGISTER} className="sc-auth__switch-link">
+              Create your account
+            </Link>
+          </p>
+        </aside>
+      </div>
     </div>
   );
 }

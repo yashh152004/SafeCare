@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { getNavigationForRole } from '@/dashboards';
+import { getNavigationForRole } from '@/constants';
 import { useAuth } from '@/hooks';
+import { classNames } from '@/utils';
 import {
   DashboardBreadcrumbsBar,
   Sidebar,
@@ -11,16 +12,16 @@ import {
 import './layouts.css';
 
 /**
- * Shared authenticated dashboard layout used across all six user roles.
- * Sidebar items are dynamically loaded from the central role navigation registry.
+ * Single reusable authenticated dashboard layout for all six user roles (Phase 1B).
+ * Sidebar navigation is generated strictly from the authenticated user's role.
  */
 export function DashboardLayout() {
-  const { user, isDevPreviewSession } = useAuth();
+  const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  const activeRole = user?.role ?? 'PATIENT';
-  const navItems = getNavigationForRole(activeRole);
-  const { pageTitle, breadcrumbs } = useDashboardRouteMeta(activeRole, navItems);
+  const navItems = user ? getNavigationForRole(user.role) : [];
+  const { pageTitle, breadcrumbs } = useDashboardRouteMeta(user?.role ?? 'PATIENT', navItems);
 
   if (!user) {
     return null;
@@ -32,21 +33,18 @@ export function DashboardLayout() {
         role={user.role}
         items={navItems}
         isOpen={sidebarOpen}
+        isCollapsed={sidebarCollapsed}
         onClose={() => setSidebarOpen(false)}
+        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
       />
 
-      <div className="sc-dashboard__shell">
-        <TopBar pageTitle={pageTitle} onOpenSidebar={() => setSidebarOpen(true)} />
-
-        {isDevPreviewSession && (
-          <div className="sc-dashboard__dev-banner" role="note">
-            <span>
-              <strong>Phase 1 Development Preview Mode:</strong> Viewing role layout without
-              backend authentication. Real JWT auth &amp; backend permission enforcement will be
-              connected in Phase 1.
-            </span>
-          </div>
+      <div
+        className={classNames(
+          'sc-dashboard__shell',
+          sidebarCollapsed && 'sc-dashboard__shell--collapsed'
         )}
+      >
+        <TopBar pageTitle={pageTitle} onOpenSidebar={() => setSidebarOpen(true)} />
 
         <main className="sc-dashboard__content">
           <DashboardBreadcrumbsBar items={breadcrumbs} />

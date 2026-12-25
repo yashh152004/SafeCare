@@ -1,9 +1,9 @@
-import { Badge } from './Badge';
-
 export interface PlaceholderSectionProps {
   title: string;
   description: string;
-  phase: string;
+  /** @deprecated Internal metadata only — not displayed to end users */
+  phase?: string;
+  /** @deprecated Internal metadata only — not displayed to end users */
   folderPath?: string;
   plannedItems?: string[];
 }
@@ -11,16 +11,11 @@ export interface PlaceholderSectionProps {
 export function PlaceholderSection({
   title,
   description,
-  phase,
-  folderPath,
   plannedItems,
 }: PlaceholderSectionProps) {
   return (
     <div className="sc-placeholder-box">
-      <div className="sc-row-between">
-        <h3 className="sc-placeholder-box__title">{title}</h3>
-        <Badge variant="neutral">{phase}</Badge>
-      </div>
+      <h3 className="sc-placeholder-box__title">{title}</h3>
       <p className="sc-placeholder-box__description">{description}</p>
       {plannedItems && plannedItems.length > 0 && (
         <ul className="sc-placeholder-box__list">
@@ -28,11 +23,6 @@ export function PlaceholderSection({
             <li key={item}>{item}</li>
           ))}
         </ul>
-      )}
-      {folderPath && (
-        <p className="sc-field__hint">
-          Target module folder: <code>{folderPath}</code>
-        </p>
       )}
     </div>
   );

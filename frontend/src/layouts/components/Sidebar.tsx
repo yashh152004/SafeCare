@@ -1,5 +1,11 @@
 import { Link, NavLink } from 'react-router-dom';
-import { BrandShieldIcon, CloseIcon, NavIcon } from '@/components/common';
+import {
+  BrandShieldIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  NavIcon,
+} from '@/components/common';
 import { ROLE_HOME_ROUTE, ROLE_METADATA } from '@/constants';
 import type { NavigationItem, UserRole } from '@/types';
 import { classNames } from '@/utils';
@@ -8,14 +14,23 @@ export interface SidebarProps {
   role: UserRole;
   items: NavigationItem[];
   isOpen: boolean;
+  isCollapsed: boolean;
   onClose: () => void;
+  onToggleCollapse: () => void;
 }
 
 /**
- * Single reusable sidebar for all authenticated roles.
- * Driven exclusively by role navigation configurations from dashboards/navigationRegistry.ts.
+ * Single reusable sidebar for all six authenticated roles.
+ * Navigation items are strictly generated from the central role navigation config.
  */
-export function Sidebar({ role, items, isOpen, onClose }: SidebarProps) {
+export function Sidebar({
+  role,
+  items,
+  isOpen,
+  isCollapsed,
+  onClose,
+  onToggleCollapse,
+}: SidebarProps) {
   const roleMeta = ROLE_METADATA[role];
 
   return (
@@ -26,14 +41,34 @@ export function Sidebar({ role, items, isOpen, onClose }: SidebarProps) {
         aria-hidden="true"
       />
       <aside
-        className={classNames('sc-sidebar', isOpen && 'sc-sidebar--open')}
+        className={classNames(
+          'sc-sidebar',
+          isOpen && 'sc-sidebar--open',
+          isCollapsed && 'sc-sidebar--collapsed'
+        )}
         aria-label="Primary role navigation"
       >
         <div className="sc-sidebar__brand">
-          <Link to={ROLE_HOME_ROUTE[role]} className="sc-sidebar__brand-link" onClick={onClose}>
+          <Link
+            to={ROLE_HOME_ROUTE[role]}
+            className="sc-sidebar__brand-link"
+            onClick={onClose}
+            title="SafeCare Space"
+          >
             <BrandShieldIcon size={26} />
-            <span>SafeCare Space</span>
+            {!isCollapsed && <span>SafeCare Space</span>}
           </Link>
+
+          <button
+            type="button"
+            className="sc-sidebar__collapse-btn"
+            onClick={onToggleCollapse}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {isCollapsed ? <ChevronRightIcon size={15} /> : <ChevronLeftIcon size={15} />}
+          </button>
+
           <button
             type="button"
             className="sc-sidebar__close"
@@ -45,7 +80,7 @@ export function Sidebar({ role, items, isOpen, onClose }: SidebarProps) {
         </div>
 
         <div className="sc-sidebar__role-strip">
-          <span>Workspace</span>
+          <span>Portal</span>
           <span className="sc-sidebar__role-label">{roleMeta.label}</span>
         </div>
 
@@ -56,22 +91,22 @@ export function Sidebar({ role, items, isOpen, onClose }: SidebarProps) {
               to={item.path}
               end
               onClick={onClose}
+              title={isCollapsed ? item.label : undefined}
               className={({ isActive }) =>
                 classNames('sc-sidebar__link', isActive && 'sc-sidebar__link--active')
               }
             >
               <span className="sc-sidebar__link-main">
                 <NavIcon name={item.icon} size={17} />
-                <span>{item.label}</span>
+                {!isCollapsed && <span>{item.label}</span>}
               </span>
-              {item.phaseTag && <span className="sc-sidebar__phase">{item.phaseTag}</span>}
             </NavLink>
           ))}
         </nav>
 
         <div className="sc-sidebar__footer">
-          <div>SafeCare Space v0.1</div>
-          <div>Phase 1 Foundation Shell</div>
+          <div>SafeCare Space</div>
+          <div>Healthcare &amp; Safety Portal</div>
         </div>
       </aside>
     </>

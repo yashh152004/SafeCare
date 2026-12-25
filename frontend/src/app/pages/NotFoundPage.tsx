@@ -7,11 +7,11 @@ export function NotFoundPage() {
     <div style={{ maxWidth: 560, margin: 'var(--space-8) auto' }}>
       <Card
         title="Page Not Found"
-        subtitle="The requested route does not exist in SafeCare Space."
+        subtitle="The page you requested could not be found."
       >
         <div className="sc-row">
-          <Link to={ROUTES.HOME}>
-            <Button variant="primary">Return Home</Button>
+          <Link to={ROUTES.REGISTER}>
+            <Button variant="primary">Go to Registration</Button>
           </Link>
           <Link to={ROUTES.LOGIN}>
             <Button variant="secondary">Sign In</Button>

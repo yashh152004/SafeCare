@@ -4,10 +4,8 @@ export function RecordDetailsPlaceholder() {
   return (
     <Card title="Record Details" subtitle="Protected clinical record view">
       <PlaceholderSection
-        title="Medical Record Detail Panel"
-        description="Reserved for inspecting a selected medical record. Backend verifies ownership, relationship, and time-limited restricted-access expiry on every fetch."
-        phase="Phase 4"
-        folderPath="frontend/src/features/medical-records/"
+        title="No record selected"
+        description="Select an authorised medical record from the table above to view its clinical details."
       />
     </Card>
   );
@@ -15,16 +13,10 @@ export function RecordDetailsPlaceholder() {
 
 export function AddRecordPlaceholder() {
   return (
-    <Card title="Add Medical Record" subtitle="Doctor-only authorised entry">
+    <Card title="Add Medical Record" subtitle="Authorised physician entry">
       <PlaceholderSection
-        title="New Medical Record Form"
-        description="Reserved for doctors to create NORMAL or RESTRICTED medical records for connected patients."
-        phase="Phase 4"
-        folderPath="frontend/src/features/medical-records/"
-        plannedItems={[
-          'Select connected patient',
-          'Enter title, clinical summary, and NORMAL / RESTRICTED classification',
-        ]}
+        title="New Clinical Record"
+        description="Create standard or restricted medical records for your connected patients."
       />
     </Card>
   );
@@ -32,12 +24,10 @@ export function AddRecordPlaceholder() {
 
 export function RestrictedAccessRequestPlaceholder() {
   return (
-    <Card title="Restricted Access Request" subtitle="Time-limited special-access workflow">
+    <Card title="Restricted Access Request" subtitle="Time-limited authorisation">
       <PlaceholderSection
-        title="Request Temporary Restricted Access"
-        description="Reserved for requesting time-limited access to restricted records. Expired permissions are rejected by the backend even if a previous link is opened."
-        phase="Phase 4"
-        folderPath="frontend/src/features/medical-records/"
+        title="Request Temporary Access"
+        description="Submit a time-limited access request to open a restricted medical record."
       />
     </Card>
   );
@@ -45,12 +35,10 @@ export function RestrictedAccessRequestPlaceholder() {
 
 export function AccessApprovalPlaceholder() {
   return (
-    <Card title="Restricted Access Approval Status" subtitle="Coordinated with Phase 2 approvals">
+    <Card title="Restricted Access Status" subtitle="Active and pending special permissions">
       <PlaceholderSection
-        title="Special-Access Approval Tracking"
-        description="Reserved for displaying pending, approved, or expired restricted-record access requests and remaining validity windows."
-        phase="Phase 4"
-        folderPath="frontend/src/features/medical-records/"
+        title="No active restricted-access requests"
+        description="Approved temporary access windows and request statuses will appear here."
       />
     </Card>
   );

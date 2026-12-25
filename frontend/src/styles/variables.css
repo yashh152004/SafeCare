@@ -1,67 +1,68 @@
 /* ============================================================================
  * SafeCare Space — Design System Variables
- * Direction: Modern, minimal healthcare SaaS (navy blue, white, light-blue)
+ * Theme: Warm parchment canvas (#F5F3EA), pure white cards, deep clinical sage (#4A6150)
  * ============================================================================ */
 
 :root {
-  /* Brand Palette — Navy & Subtle Light-Blue */
-  --color-navy-950: #0a1b33;
-  --color-navy-900: #0f294a;
-  --color-navy-800: #163a66;
-  --color-navy-700: #1e4b85;
-  --color-navy-600: #2860a8;
+  /* Brand Palette — Clinical Sage & Forest Green (kept variable aliases compatible) */
+  --color-navy-950: #243328;
+  --color-navy-900: #2f4234;
+  --color-navy-800: #3d5242;
+  --color-navy-700: #4a6150;
+  --color-navy-600: #5c7563;
 
-  --color-accent-600: #2563eb;
-  --color-accent-500: #3b82f6;
-  --color-accent-200: #bfdbfe;
-  --color-accent-100: #e7f0fb;
-  --color-accent-50: #f3f7fd;
+  --color-accent-600: #4a6150;
+  --color-accent-500: #5e7865;
+  --color-accent-200: #cfe0d2;
+  --color-accent-100: #e5efe7;
+  --color-accent-50: #f2f7f3;
 
-  /* Neutrals */
+  /* Warm Organic Neutrals */
   --color-white: #ffffff;
-  --color-bg-page: #f5f8fc;
-  --color-bg-subtle: #edf2f8;
+  --color-bg-page: #f5f3ea;
+  --color-bg-subtle: #ece9dd;
   --color-bg-surface: #ffffff;
-  --color-bg-muted: #f8fafc;
+  --color-bg-muted: #faf9f5;
 
-  --color-border-subtle: #e2eaf3;
-  --color-border-default: #cfdbe8;
-  --color-border-strong: #9fb3c9;
+  --color-border-subtle: #e5e1d5;
+  --color-border-default: #d2cec0;
+  --color-border-strong: #b8b3a4;
 
-  --color-text-primary: #10243d;
-  --color-text-secondary: #435a75;
-  --color-text-muted: #667c96;
-  --color-text-inverse: #ffffff;
-  --color-text-inverse-muted: #c2d4eb;
+  --color-text-primary: #2c352d;
+  --color-text-heading: #455c4b;
+  --color-text-secondary: #5d685f;
+  --color-text-muted: #7f8980;
+  --color-text-inverse: #f7f6f0;
+  --color-text-inverse-muted: #c8d6cb;
 
   /* Semantic Status Colors (Healthcare & Radiation Status) */
-  --color-success-bg: #ecfdf3;
-  --color-success-border: #abefc6;
-  --color-success-text: #146c43;
+  --color-success-bg: #edf5ef;
+  --color-success-border: #c4dec9;
+  --color-success-text: #2f5e3b;
 
-  --color-warning-bg: #fffbeb;
-  --color-warning-border: #fde68a;
-  --color-warning-text: #9a5b04;
+  --color-warning-bg: #fdf7e7;
+  --color-warning-border: #ead7a3;
+  --color-warning-text: #8a5a14;
 
-  --color-danger-bg: #fef2f2;
-  --color-danger-border: #fecaca;
-  --color-danger-text: #b42318;
+  --color-danger-bg: #fcf1ef;
+  --color-danger-border: #ebc8c2;
+  --color-danger-text: #9e3528;
 
-  --color-info-bg: #eff6ff;
-  --color-info-border: #bfdbfe;
-  --color-info-text: #1d4ed8;
+  --color-info-bg: #eef4ef;
+  --color-info-border: #cadbcc;
+  --color-info-text: #3b5542;
 
-  /* Typography */
-  --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
-  --font-family-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+  /* Typography — Clean Humanist Sans */
+  --font-family-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
 
   --font-size-xs: 0.75rem;     /* 12px */
   --font-size-sm: 0.875rem;    /* 14px */
   --font-size-md: 1rem;        /* 16px */
   --font-size-lg: 1.125rem;    /* 18px */
   --font-size-xl: 1.25rem;     /* 20px */
-  --font-size-2xl: 1.5rem;     /* 24px */
+  --font-size-2xl: 1.625rem;   /* 26px */
   --font-size-3xl: 2rem;       /* 32px */
 
   --font-weight-regular: 400;
@@ -84,23 +85,23 @@
   --space-10: 2.5rem;   /* 40px */
   --space-12: 3rem;     /* 48px */
 
-  /* Border Radii (Moderate) */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  /* Border Radii (Soft & Natural) */
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
   --radius-xl: 12px;
   --radius-full: 9999px;
 
-  /* Shadows (Subtle & Professional) */
-  --shadow-xs: 0 1px 2px rgba(15, 41, 74, 0.05);
-  --shadow-sm: 0 1px 3px rgba(15, 41, 74, 0.08), 0 1px 2px rgba(15, 41, 74, 0.04);
-  --shadow-md: 0 4px 12px rgba(15, 41, 74, 0.08);
-  --shadow-lg: 0 12px 28px rgba(15, 41, 74, 0.12);
+  /* Shadows (Whisper-light, organic) */
+  --shadow-xs: 0 1px 2px rgba(44, 53, 45, 0.04);
+  --shadow-sm: 0 2px 6px rgba(44, 53, 45, 0.05);
+  --shadow-md: 0 4px 14px rgba(44, 53, 45, 0.07);
+  --shadow-lg: 0 10px 24px rgba(44, 53, 45, 0.1);
 
   /* Layout Dimensions */
-  --sidebar-width: 260px;
-  --topbar-height: 64px;
-  --content-max-width: 1240px;
+  --sidebar-width: 256px;
+  --topbar-height: 62px;
+  --content-max-width: 1180px;
 
   /* Z-Index Layers */
   --z-base: 1;

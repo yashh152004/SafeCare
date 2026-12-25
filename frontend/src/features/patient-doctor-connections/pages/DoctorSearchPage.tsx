@@ -1,30 +1,18 @@
-import { Card, PageHeader, PlaceholderSection } from '@/components/common';
+import { Card, PageHeader } from '@/components/common';
 import { DataTablePlaceholder } from '@/components/tables';
 
-/**
- * Phase 3 Placeholder Page — Doctor Search (/patient/doctors).
- * TODO(Phase 3): Search approved doctors and send connection requests.
- */
 export function DoctorSearchPage() {
   return (
     <div className="sc-stack">
       <PageHeader
         title="Find Doctors"
-        subtitle="Search approved doctors and send patient–doctor connection requests."
-        phaseLabel="Phase 3 Placeholder"
-      />
-
-      <PlaceholderSection
-        title="Doctor Search Bar & Filters"
-        description="Reserved for searching active, three-admin-approved doctors. Patients may connect with multiple doctors."
-        phase="Phase 3"
-        folderPath="frontend/src/features/patient-doctor-connections/"
+        subtitle="Browse approved physicians and submit patient–doctor connection requests."
       />
 
       <Card title="Approved Doctors Directory">
         <DataTablePlaceholder
-          columns={['Doctor Name', 'Licence Reference', 'Account Status', 'Action']}
-          emptyMessage="Approved doctors will be listed here once Phase 3 endpoints are connected."
+          columns={['Doctor Name', 'Licence Reference', 'Specialisation', 'Action']}
+          emptyMessage="No approved doctors are listed yet."
         />
       </Card>
     </div>

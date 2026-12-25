@@ -1,5 +1,18 @@
 export { LoginPage } from './pages/LoginPage';
-export { RegisterPage } from './pages/RegisterPage';
-export { DevRolePreviewPanel } from './components/DevRolePreviewPanel';
-export { authenticationFeatureService } from './services/authenticationFeatureService';
-export type { LoginFormValues, RegisterFormValues } from './types';
+export { RegistrationPage, RegistrationPage as RegisterPage } from './pages/RegistrationPage';
+export { PendingApprovalPage } from './pages/PendingApprovalPage';
+export { LoginForm } from './components/LoginForm';
+export { RegistrationForm } from './components/RegistrationForm';
+export { PasswordInput, evaluatePasswordStrength, isStrongPassword } from './components/PasswordInput';
+export { RoleSelector } from './components/RoleSelector';
+export { authService } from './services/authService';
+export type {
+  LoginPayload,
+  LoginResponse,
+  RegisterPayload,
+  RegisterResponse,
+  UpdateProfilePayload,
+  ChangePasswordPayload,
+  MessageResponse,
+  FieldValidationErrors,
+} from './types/auth.types';
