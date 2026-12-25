@@ -5,24 +5,33 @@ frontend/node_modules/
 # Local build/package caches (e.g., when redirecting cache off C: drive)
 .cache/
 
-# Private certificate uploads in local dev
+# Private certificate uploads & keystores (never commit)
+**/private-storage/
 backend/private-storage/
 private-storage/
+*.pem
+*.key
+*.p12
+*.jks
 
 # Frontend build & caches
 frontend/dist/
 frontend/dist-ssr/
 frontend/.vite/
+*.tsbuildinfo
 *.local
 
-# Environment variables (never commit secrets)
+# Environment variables & local Spring profiles (NEVER commit real secrets)
 .env
-.env.local
-.env.*.local
-frontend/.env
-frontend/.env.local
-frontend/.env.*.local
-backend/.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+**/application-local.properties
+**/application-prod.properties
+**/application-local.yml
+**/application-prod.yml
 
 # Java / Maven
 backend/target/
