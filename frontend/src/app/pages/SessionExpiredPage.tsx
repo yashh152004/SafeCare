@@ -4,9 +4,6 @@ import { Alert } from '@/components/feedback';
 import { ROUTES } from '@/constants';
 import { useAuth } from '@/hooks';
 
-/**
- * Public page shown when an authenticated user's JWT session expires or is invalidated.
- */
 export function SessionExpiredPage() {
   const { clearSessionExpired } = useAuth();
 
@@ -19,15 +16,15 @@ export function SessionExpiredPage() {
       >
         <div className="sc-stack">
           <Alert variant="warning" title="Please Sign In Again">
-            For your security, SafeCare Space authentication tokens expire automatically. Sign in
-            again to continue accessing your role workspace.
+            For your security, SafeCare Space sessions expire automatically. Sign in again to
+            continue.
           </Alert>
           <div className="sc-row">
             <Link to={ROUTES.LOGIN} onClick={clearSessionExpired}>
               <Button variant="primary">Sign In Again</Button>
             </Link>
-            <Link to={ROUTES.HOME} onClick={clearSessionExpired}>
-              <Button variant="secondary">Return to Overview</Button>
+            <Link to={ROUTES.REGISTER} onClick={clearSessionExpired}>
+              <Button variant="secondary">Register</Button>
             </Link>
           </div>
         </div>

@@ -56,7 +56,7 @@ export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
         <button
           type="button"
           className="sc-icon-btn"
-          aria-label="Notifications placeholder"
+          aria-label="Notifications"
           aria-expanded={openMenu === 'notifications'}
           onClick={() =>
             setOpenMenu((prev) => (prev === 'notifications' ? null : 'notifications'))
@@ -86,10 +86,7 @@ export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
               <strong>Notifications</strong>
             </div>
             <div className="sc-dropdown__body">
-              <p>
-                Notification feed placeholder. Approval updates, connection notices, and security
-                alerts will be connected in Phases 2–6.
-              </p>
+              <p>You have no new notifications.</p>
             </div>
           </div>
         )}

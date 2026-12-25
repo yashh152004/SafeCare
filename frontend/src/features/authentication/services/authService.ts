@@ -47,11 +47,7 @@ export const authService = {
       formData.append('certificate', payload.certificate);
     }
 
-    const { data } = await apiClient.post<RegisterResponse>('/auth/register', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+    const { data } = await apiClient.post<RegisterResponse>('/auth/register', formData);
     return data;
   },
 

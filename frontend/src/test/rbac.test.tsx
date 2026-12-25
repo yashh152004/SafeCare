@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import { useState } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
@@ -46,6 +47,27 @@ function renderAppAt(initialPath: string, authOverrides: Partial<AuthContextValu
 }
 
 describe('Phase 1B Frontend RBAC, Route Protection, Navigation & Logout', () => {
+  it('opens Registration page directly at / for unauthenticated visitors', async () => {
+    renderAppAt('/', {
+      user: null,
+      isAuthenticated: false,
+    });
+
+    expect(await screen.findByText(/Create a SafeCare Space Account/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Sign In/i }).length).toBeGreaterThan(0);
+  });
+
+  it('redirects already-authenticated active users from / to their role dashboard', async () => {
+    const { router } = renderAppAt('/', {
+      user: makeUser('DOCTOR'),
+      isAuthenticated: true,
+    });
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/doctor/dashboard');
+    });
+  });
+
   it('redirects unauthenticated users to /login', async () => {
     const { router } = renderAppAt('/patient/dashboard', {
       user: null,
@@ -180,22 +202,44 @@ describe('Phase 1B Frontend RBAC, Route Protection, Navigation & Logout', () => 
     expect(screen.queryByRole('link', { name: /Find Doctors/i })).not.toBeInTheDocument();
   });
 
-  it('calls logout and navigates to /login when Logout button is clicked', async () => {
+  it('calls logout, clears authentication state, and navigates to /login when Logout button is clicked', async () => {
     const user = userEvent.setup();
-    const logoutMock = vi.fn().mockResolvedValue(undefined);
-
-    const { router } = renderAppAt('/astronaut/dashboard', {
-      user: makeUser('ASTRONAUT'),
-      isAuthenticated: true,
-      logout: logoutMock,
+    const logoutSpy = vi.fn().mockResolvedValue(undefined);
+    const memoryRouter = createMemoryRouter(appRoutes, {
+      initialEntries: ['/astronaut/dashboard'],
     });
+
+    function StatefulAuthHarness() {
+      const [currentUser, setCurrentUser] = useState<User | null>(makeUser('ASTRONAUT'));
+      const value: AuthContextValue = {
+        user: currentUser,
+        isAuthenticated: Boolean(currentUser),
+        isLoading: false,
+        sessionExpired: false,
+        login: vi.fn(),
+        logout: async () => {
+          await logoutSpy();
+          setCurrentUser(null);
+        },
+        refreshSession: vi.fn().mockResolvedValue(null),
+        clearSessionExpired: vi.fn(),
+        markSessionExpired: vi.fn(),
+      };
+      return (
+        <AuthContext.Provider value={value}>
+          <RouterProvider router={memoryRouter} />
+        </AuthContext.Provider>
+      );
+    }
+
+    render(<StatefulAuthHarness />);
 
     const logoutBtn = await screen.findByRole('button', { name: /Logout/i });
     await user.click(logoutBtn);
 
-    expect(logoutMock).toHaveBeenCalledTimes(1);
+    expect(logoutSpy).toHaveBeenCalledTimes(1);
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/login');
+      expect(memoryRouter.state.location.pathname).toBe('/login');
     });
   });
 });

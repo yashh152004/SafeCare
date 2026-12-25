@@ -10,6 +10,8 @@ export { PlaceholderSection } from './PlaceholderSection';
 export type { PlaceholderSectionProps } from './PlaceholderSection';
 export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
+export { Tabs } from './Tabs';
+export type { TabsProps, TabItem } from './Tabs';
 export {
   BrandShieldIcon,
   NavIcon,

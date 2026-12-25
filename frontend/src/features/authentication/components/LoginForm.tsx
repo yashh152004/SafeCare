@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/common';
 import { Alert } from '@/components/feedback';
 import { FormField, Input } from '@/components/forms';
@@ -11,12 +11,22 @@ import { PasswordInput } from './PasswordInput';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+interface LoginLocationState {
+  registrationSuccess?: string;
+  registeredEmail?: string;
+}
+
 export function LoginForm() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = (location.state as LoginLocationState | null) ?? {};
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(locationState.registeredEmail ?? '');
   const [password, setPassword] = useState('');
+  const [registrationNotice] = useState<string | null>(
+    locationState.registrationSuccess ?? null
+  );
   const [fieldErrors, setFieldErrors] = useState<FieldValidationErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<{
@@ -98,6 +108,12 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="sc-stack" noValidate>
+      {registrationNotice && !formError && !statusNotice && (
+        <Alert variant="success" title="Registration Complete">
+          {registrationNotice}
+        </Alert>
+      )}
+
       {formError && (
         <Alert variant="danger" title="Sign In Failed">
           {formError}

@@ -22,13 +22,13 @@ export function PendingApprovalPage() {
     <Card
       className="sc-pending-card"
       title={state.fromLogin ? 'Account Pending Approval' : 'Registration Submitted'}
-      subtitle="Your account cannot sign in until all three independent administrators approve it."
-      headerAction={<Badge variant="warning">PENDING APPROVAL</Badge>}
+      subtitle="Your account requires review by three authorised administrators before sign-in is enabled."
+      headerAction={<Badge variant="warning">Pending Approval</Badge>}
       footer={
         <div className="sc-row-between">
-          <Link to={ROUTES.HOME}>
+          <Link to={ROUTES.REGISTER}>
             <Button variant="secondary" size="sm">
-              Back to Overview
+              Back to Registration
             </Button>
           </Link>
           <Link to={ROUTES.LOGIN}>
@@ -40,23 +40,20 @@ export function PendingApprovalPage() {
       }
     >
       <div className="sc-stack">
-        <Alert variant="info" title="Current Account Status: PENDING_APPROVAL">
+        <Alert variant="info" title="Awaiting Verification">
           {message}
         </Alert>
 
         <div className="sc-stack-sm">
           <strong style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-navy-900)' }}>
-            What happens next
+            Next steps
           </strong>
           <ol className="sc-pending-steps">
-            <li>Your registration details have been saved securely with pending status.</li>
+            <li>Your registration details have been submitted securely.</li>
+            <li>Three independent SafeCare Space administrators will review your application.</li>
             <li>
-              Three independent SafeCare Space administrators will review your application in Phase
-              2.
-            </li>
-            <li>
-              Once all three approvals are recorded, your account status becomes{' '}
-              <code>ACTIVE</code> and you will be able to sign in.
+              Once approved by all three administrators, you will be able to sign in with your
+              registered email and password.
             </li>
           </ol>
         </div>

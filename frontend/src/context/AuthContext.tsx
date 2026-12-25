@@ -27,10 +27,28 @@ export interface AuthContextValue {
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 /**
+ * Deduplicates concurrent /api/auth/me bootstrap requests (including React StrictMode
+ * double-mount in development) while ensuring every mounted provider resolves isLoading.
+ */
+let inFlightBootstrapPromise: Promise<User | null> | null = null;
+
+function fetchInitialSessionOnce(): Promise<User | null> {
+  if (!inFlightBootstrapPromise) {
+    inFlightBootstrapPromise = authService
+      .getCurrentUser()
+      .catch(() => null)
+      .finally(() => {
+        inFlightBootstrapPromise = null;
+      });
+  }
+  return inFlightBootstrapPromise;
+}
+
+/**
  * Central authentication & session provider (Phase 1A + Phase 1B).
  *
- * - Resolves the authenticated session once on boot via GET /api/auth/me (HttpOnly cookie).
- * - Deduplicates initial bootstrap requests.
+ * - Resolves the authenticated session on boot via GET /api/auth/me (HttpOnly cookie).
+ * - Deduplicates concurrent bootstrap requests cleanly under React StrictMode.
  * - Listens for 401 responses on protected requests to transition cleanly to /session-expired.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -38,7 +56,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [sessionExpired, setSessionExpired] = useState<boolean>(false);
 
-  const hasBootstrappedRef = useRef(false);
   const userRef = useRef<User | null>(null);
   userRef.current = user;
 
@@ -73,28 +90,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (hasBootstrappedRef.current) {
-      return;
-    }
-    hasBootstrappedRef.current = true;
-
     let active = true;
-    (async () => {
-      try {
-        const currentUser = await authService.getCurrentUser();
-        if (active) {
-          setUser(currentUser);
-        }
-      } catch {
-        if (active) {
-          setUser(null);
-        }
-      } finally {
-        if (active) {
-          setIsLoading(false);
-        }
+
+    fetchInitialSessionOnce().then((currentUser) => {
+      if (!active) {
+        return;
       }
-    })();
+      setUser((prev) => prev ?? currentUser);
+      setIsLoading(false);
+    });
 
     return () => {
       active = false;
@@ -105,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const response = await authService.login(payload);
     setSessionExpired(false);
     setUser(response.user);
+    setIsLoading(false);
     return response.user;
   }, []);
 
@@ -114,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setUser(null);
       setSessionExpired(false);
+      setIsLoading(false);
     }
   }, []);
 

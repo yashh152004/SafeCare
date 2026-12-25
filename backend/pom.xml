@@ -84,11 +84,11 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- H2 in PostgreSQL compatibility mode for self-contained automated tests -->
+        <!-- H2 in PostgreSQL compatibility mode for automated tests and zero-config local 'dev' profile -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <scope>test</scope>
+            <scope>runtime</scope>
         </dependency>
     </dependencies>
 

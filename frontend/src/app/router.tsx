@@ -33,7 +33,6 @@ import {
 } from '@/features/radiation-safety';
 import { AuthLayout, DashboardLayout, PublicLayout } from '@/layouts';
 import type { UserRole } from '@/types';
-import { LandingPage } from './pages/LandingPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SessionExpiredPage } from './pages/SessionExpiredPage';
@@ -112,23 +111,23 @@ export const ROLE_ROUTE_GROUPS: RoleRouteGroup[] = [
 ];
 
 export const appRoutes: RouteObject[] = [
-  // Public routes
-  {
-    element: <PublicLayout />,
-    children: [
-      { path: ROUTES.HOME, element: <LandingPage /> },
-      { path: ROUTES.UNAUTHORIZED, element: <UnauthorizedPage /> },
-      { path: ROUTES.SESSION_EXPIRED, element: <SessionExpiredPage /> },
-    ],
-  },
-
-  // Authentication routes
+  // Entry & Authentication routes: Registration opens first at '/'
   {
     element: <AuthLayout />,
     children: [
-      { path: ROUTES.LOGIN, element: <LoginPage /> },
+      { path: ROUTES.HOME, element: <RegistrationPage /> },
       { path: ROUTES.REGISTER, element: <RegistrationPage /> },
+      { path: ROUTES.LOGIN, element: <LoginPage /> },
       { path: ROUTES.PENDING_APPROVAL, element: <PendingApprovalPage /> },
+    ],
+  },
+
+  // System status routes
+  {
+    element: <PublicLayout />,
+    children: [
+      { path: ROUTES.UNAUTHORIZED, element: <UnauthorizedPage /> },
+      { path: ROUTES.SESSION_EXPIRED, element: <SessionExpiredPage /> },
     ],
   },
 

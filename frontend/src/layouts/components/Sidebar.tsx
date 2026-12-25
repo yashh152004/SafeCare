@@ -80,7 +80,7 @@ export function Sidebar({
         </div>
 
         <div className="sc-sidebar__role-strip">
-          <span>Role Workspace</span>
+          <span>Portal</span>
           <span className="sc-sidebar__role-label">{roleMeta.label}</span>
         </div>
 
@@ -100,16 +100,13 @@ export function Sidebar({
                 <NavIcon name={item.icon} size={17} />
                 {!isCollapsed && <span>{item.label}</span>}
               </span>
-              {!isCollapsed && item.phaseTag && (
-                <span className="sc-sidebar__phase">{item.phaseTag}</span>
-              )}
             </NavLink>
           ))}
         </nav>
 
         <div className="sc-sidebar__footer">
           <div>SafeCare Space</div>
-          <div>RBAC Protected Workspace</div>
+          <div>Healthcare &amp; Safety Portal</div>
         </div>
       </aside>
     </>

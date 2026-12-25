@@ -14,6 +14,7 @@ import com.safecarespace.user.entity.User;
 import com.safecarespace.user.mapper.UserMapper;
 import com.safecarespace.user.repository.UserRepository;
 import io.jsonwebtoken.JwtException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final TokenRevocationService tokenRevocationService;
     private final CertificateStorageService certificateStorageService;
+    private final boolean devAutoActivate;
 
     public AuthService(
             UserRepository userRepository,
@@ -41,7 +43,8 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             TokenRevocationService tokenRevocationService,
-            CertificateStorageService certificateStorageService
+            CertificateStorageService certificateStorageService,
+            @Value("${app.auth.dev-auto-activate:false}") boolean devAutoActivate
     ) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
@@ -49,6 +52,7 @@ public class AuthService {
         this.jwtService = jwtService;
         this.tokenRevocationService = tokenRevocationService;
         this.certificateStorageService = certificateStorageService;
+        this.devAutoActivate = devAutoActivate;
     }
 
     @Transactional
@@ -87,18 +91,22 @@ public class AuthService {
         user.setPhone(request.getPhone().trim());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setRole(role);
-        // Security invariant: all newly registered non-admin accounts start as PENDING_APPROVAL.
-        // Account activation is controlled exclusively by the Phase 2 three-admin approval workflow.
-        user.setAccountStatus(AccountStatus.PENDING_APPROVAL);
+        // Security invariant: in default/production/test profiles, every newly registered account
+        // starts as PENDING_APPROVAL. Only the explicit local 'dev' profile enables devAutoActivate.
+        AccountStatus initialStatus = devAutoActivate
+                ? AccountStatus.ACTIVE
+                : AccountStatus.PENDING_APPROVAL;
+        user.setAccountStatus(initialStatus);
 
         applyRoleSpecificFields(user, role, request, certificateReference);
 
         userRepository.save(user);
 
-        return new RegisterResponse(
-                "Registration successful. Your account is awaiting administrator approval.",
-                AccountStatus.PENDING_APPROVAL
-        );
+        String message = initialStatus == AccountStatus.ACTIVE
+                ? "Registration successful. You can now sign in with your email and password."
+                : "Registration successful. Your account is awaiting administrator approval.";
+
+        return new RegisterResponse(message, initialStatus);
     }
 
     @Transactional(readOnly = true)

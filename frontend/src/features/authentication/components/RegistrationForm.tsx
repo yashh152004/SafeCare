@@ -217,7 +217,18 @@ export function RegistrationForm() {
         certificate: role === 'DOCTOR' ? certificate : null,
       });
 
-      // Security invariant: never auto-login after registration; route to Pending Approval screen.
+      if (response.status === 'ACTIVE') {
+        navigate(ROUTES.LOGIN, {
+          replace: true,
+          state: {
+            registrationSuccess: response.message,
+            registeredEmail: email.trim(),
+          },
+        });
+        return;
+      }
+
+      // Security invariant: pending accounts never auto-login; route to Pending Approval screen.
       navigate(ROUTES.PENDING_APPROVAL, {
         replace: true,
         state: {

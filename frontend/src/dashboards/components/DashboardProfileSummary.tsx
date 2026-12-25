@@ -3,10 +3,6 @@ import { Badge, Button, Card } from '@/components/common';
 import { ROLE_METADATA, ROLE_PROFILE_ROUTE } from '@/constants';
 import { useAuth } from '@/hooks';
 
-/**
- * Reusable authenticated account summary banner rendered across all six role dashboards.
- * Always reads identity from AuthContext—never displays hardcoded user details or fake metrics.
- */
 export function DashboardProfileSummary() {
   const { user } = useAuth();
   if (!user) {
@@ -17,8 +13,7 @@ export function DashboardProfileSummary() {
 
   return (
     <Card
-      title="Authenticated Account"
-      subtitle="Verified session context loaded from the backend"
+      title="Account Overview"
       headerAction={
         <Link to={ROLE_PROFILE_ROUTE[user.role]}>
           <Button variant="secondary" size="sm">

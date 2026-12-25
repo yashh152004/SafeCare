@@ -2,12 +2,10 @@ import { Card, PlaceholderSection } from '@/components/common';
 
 export function OcrIntegrationPlaceholder() {
   return (
-    <Card title="Browser OCR Extraction" subtitle="Tesseract.js + regex masking (Phase 6)">
+    <Card title="Document Text Extraction" subtitle="Client-side certificate reading">
       <PlaceholderSection
-        title="OCR & Sensitive Information Masking"
-        description="Reserved for opening uploaded JPG/PNG doctor certificates, extracting text in the browser with Tesseract.js, and masking phone numbers, email addresses, and Aadhaar numbers via regex before display."
-        phase="Phase 6"
-        folderPath="frontend/src/features/certificate-verification/"
+        title="No certificate selected"
+        description="Select a doctor's uploaded JPG or PNG certificate from the queue to extract and mask sensitive personal identifiers."
       />
     </Card>
   );
@@ -15,12 +13,10 @@ export function OcrIntegrationPlaceholder() {
 
 export function CertificateComparisonPlaceholder() {
   return (
-    <Card title="Registration Field Comparison" subtitle="MATCH / MISMATCH assistance indicator">
+    <Card title="Registration Field Comparison" subtitle="Name and licence consistency check">
       <PlaceholderSection
-        title="Name & Licence Number Comparison"
-        description="Reserved for comparing extracted doctor name and licence number against submitted registration details and displaying MATCH or MISMATCH to assist the administrator's manual decision."
-        phase="Phase 6"
-        folderPath="frontend/src/features/certificate-verification/"
+        title="Comparison results"
+        description="Extracted doctor name and licence number will be compared against the submitted registration form to assist your review."
       />
     </Card>
   );
