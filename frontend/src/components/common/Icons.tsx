@@ -54,6 +54,22 @@ export function NavIcon({ name, size = 18 }: { name: NavIconName; size?: number 
           <rect x="3" y="14" width="7" height="7" rx="1" />
         </SvgIcon>
       );
+    case 'users':
+      return (
+        <SvgIcon size={size}>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </SvgIcon>
+      );
+    case 'profile':
+      return (
+        <SvgIcon size={size}>
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+        </SvgIcon>
+      );
     case 'approvals':
       return (
         <SvgIcon size={size}>
@@ -175,6 +191,22 @@ export function CloseIcon({ size = 18 }: { size?: number }) {
     <SvgIcon size={size}>
       <line x1="18" y1="6" x2="6" y2="18" />
       <line x1="6" y1="6" x2="18" y2="18" />
+    </SvgIcon>
+  );
+}
+
+export function ChevronLeftIcon({ size = 16 }: { size?: number }) {
+  return (
+    <SvgIcon size={size}>
+      <polyline points="15 18 9 12 15 6" />
+    </SvgIcon>
+  );
+}
+
+export function ChevronRightIcon({ size = 16 }: { size?: number }) {
+  return (
+    <SvgIcon size={size}>
+      <polyline points="9 18 15 12 9 6" />
     </SvgIcon>
   );
 }

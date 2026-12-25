@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -23,8 +24,17 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Central Spring Security and RBAC authorization configuration (Phase 1A + Phase 1B).
+ *
+ * Enforces:
+ * - Stateless JWT authentication via HttpOnly cookies (with Bearer fallback for API clients).
+ * - Double-submit CSRF cookie protection for cookie-authenticated mutations.
+ * - URL-level and method-level (@EnableMethodSecurity) role authorization across all six roles.
+ */
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private static final Set<String> SAFE_HTTP_METHODS = Set.of("GET", "HEAD", "TRACE", "OPTIONS");
@@ -65,11 +75,8 @@ public class SecurityConfig {
         );
 
         CsrfTokenRequestAttributeHandler csrfRequestHandler = new CsrfTokenRequestAttributeHandler();
-        // Use plain double-submit token value compatible with Axios XSRF-TOKEN cookie handling
         csrfRequestHandler.setCsrfRequestAttributeName(null);
 
-        // Enforce CSRF on state-changing requests authenticated via the HttpOnly auth cookie,
-        // while allowing unauthenticated /api/auth/login and /api/auth/register and pure Bearer-token clients.
         RequestMatcher cookieCsrfMatcher = request -> {
             if (SAFE_HTTP_METHODS.contains(request.getMethod())) {
                 return false;
@@ -97,7 +104,16 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
-                        .requestMatchers("/api/users/**").authenticated()
+                        .requestMatchers("/api/users/me", "/api/users/me/**").authenticated()
+
+                        // Central Phase 1B Role-Based Authorization Rules
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/patient/**").hasRole("PATIENT")
+                        .requestMatchers("/api/doctor/**").hasRole("DOCTOR")
+                        .requestMatchers("/api/nurse/**").hasRole("NURSE")
+                        .requestMatchers("/api/safety-officer/**").hasRole("SAFETY_OFFICER")
+                        .requestMatchers("/api/astronaut/**").hasRole("ASTRONAUT")
+
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

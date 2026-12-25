@@ -2,15 +2,24 @@ import axios, { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types';
 
 /**
- * Shared Axios API client for SafeCare Space (Phase 1A).
+ * Shared Axios API client for SafeCare Space (Phase 1A + Phase 1B).
  *
  * Security Configuration:
  * - Uses HttpOnly JWT authentication cookies (withCredentials: true).
  * - Automatically attaches the Spring Security X-XSRF-TOKEN header from the XSRF-TOKEN cookie
  *   on state-changing requests to defend against CSRF.
- * - Does NOT store JWTs in localStorage.
+ * - Detects 401 responses on protected requests and invokes the registered session-expiry handler.
  */
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
+
+type SessionExpiredListener = () => void;
+let sessionExpiredListener: SessionExpiredListener | null = null;
+
+export function registerSessionExpiredHandler(listener: SessionExpiredListener | null): void {
+  sessionExpiredListener = listener;
+}
+
+const PUBLIC_AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/logout', '/auth/me'];
 
 export const apiClient = axios.create({
   baseURL: apiBaseUrl,
@@ -22,6 +31,20 @@ export const apiClient = axios.create({
     Accept: 'application/json',
   },
 });
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      const requestUrl = error.config?.url ?? '';
+      const isPublicAuthCall = PUBLIC_AUTH_PATHS.some((path) => requestUrl.includes(path));
+      if (!isPublicAuthCall && sessionExpiredListener) {
+        sessionExpiredListener();
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export function extractApiError(error: unknown): ApiErrorResponse {
   if (axios.isAxiosError(error)) {

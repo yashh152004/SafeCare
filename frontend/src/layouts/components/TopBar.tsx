@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Badge, BellIcon, Button, LogoutIcon, MenuIcon } from '@/components/common';
-import { ROLE_METADATA, ROUTES } from '@/constants';
+import { ROLE_METADATA, ROLE_PROFILE_ROUTE, ROUTES } from '@/constants';
 import { useAuth } from '@/hooks';
 
 export interface TopBarProps {
@@ -10,8 +10,8 @@ export interface TopBarProps {
 }
 
 /**
- * Reusable Dashboard TopBar containing mobile drawer trigger, page context,
- * notification placeholder, user profile menu, and real logout action.
+ * Reusable Dashboard TopBar containing mobile drawer trigger, current page context,
+ * notification placeholder, authenticated user profile menu, and logout action.
  */
 export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
   const { user, logout } = useAuth();
@@ -23,12 +23,14 @@ export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
   }
 
   const roleMeta = ROLE_METADATA[user.role];
-  const initials = user.fullName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('') || roleMeta.shortLabel.slice(0, 2).toUpperCase();
+  const profilePath = ROLE_PROFILE_ROUTE[user.role];
+  const initials =
+    user.fullName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('') || roleMeta.shortLabel.slice(0, 2).toUpperCase();
 
   const handleLogout = async () => {
     setOpenMenu(null);
@@ -101,12 +103,18 @@ export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
               <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
                 {user.email}
               </div>
-              <div style={{ marginTop: 'var(--space-2)' }}>
+              <div style={{ marginTop: 'var(--space-2)' }} className="sc-row">
                 <Badge variant="info">{roleMeta.label}</Badge>
+                <Badge variant="success">{user.accountStatus}</Badge>
               </div>
             </div>
 
             <div className="sc-dropdown__footer">
+              <Link to={profilePath} onClick={() => setOpenMenu(null)}>
+                <Button variant="subtle" size="sm" fullWidth>
+                  View &amp; Edit Profile
+                </Button>
+              </Link>
               <Button variant="secondary" size="sm" fullWidth onClick={handleLogout}>
                 <LogoutIcon size={14} />
                 <span>Sign Out</span>

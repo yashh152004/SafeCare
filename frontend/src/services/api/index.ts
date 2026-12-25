@@ -1,1 +1,6 @@
-export { apiClient, extractApiError, getApiBaseUrl } from './apiClient';
+export {
+  apiClient,
+  extractApiError,
+  getApiBaseUrl,
+  registerSessionExpiredHandler,
+} from './apiClient';

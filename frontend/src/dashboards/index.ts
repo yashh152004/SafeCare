@@ -1,4 +1,4 @@
-export { AdminDashboardPage, adminNavigation } from './admin';
+export { AdminDashboardPage, AdminUsersPlaceholderPage, adminNavigation } from './admin';
 export { PatientDashboardPage, patientNavigation } from './patient';
 export { DoctorDashboardPage, doctorNavigation } from './doctor';
 export { NurseDashboardPage, nurseNavigation } from './nurse';

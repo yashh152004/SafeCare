@@ -127,6 +127,7 @@ export interface AuditEvent {
 
 export type NavIconName =
   | 'dashboard'
+  | 'users'
   | 'approvals'
   | 'history'
   | 'certificate'
@@ -137,6 +138,7 @@ export type NavIconName =
   | 'patients'
   | 'radiation'
   | 'summary'
+  | 'profile'
   | 'shield';
 
 export interface NavigationItem {
@@ -144,6 +146,7 @@ export interface NavigationItem {
   label: string;
   path: string;
   icon: NavIconName;
+  roles: UserRole[];
   phaseTag?: string;
 }
 

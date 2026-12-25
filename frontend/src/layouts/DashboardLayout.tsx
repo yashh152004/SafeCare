@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { getNavigationForRole } from '@/dashboards';
+import { getNavigationForRole } from '@/constants';
 import { useAuth } from '@/hooks';
+import { classNames } from '@/utils';
 import {
   DashboardBreadcrumbsBar,
   Sidebar,
@@ -11,16 +12,16 @@ import {
 import './layouts.css';
 
 /**
- * Shared authenticated dashboard layout shell.
- * Full role-based dashboard functionality and access matrix are completed in Phase 1B.
+ * Single reusable authenticated dashboard layout for all six user roles (Phase 1B).
+ * Sidebar navigation is generated strictly from the authenticated user's role.
  */
 export function DashboardLayout() {
   const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  const activeRole = user?.role ?? 'PATIENT';
-  const navItems = getNavigationForRole(activeRole);
-  const { pageTitle, breadcrumbs } = useDashboardRouteMeta(activeRole, navItems);
+  const navItems = user ? getNavigationForRole(user.role) : [];
+  const { pageTitle, breadcrumbs } = useDashboardRouteMeta(user?.role ?? 'PATIENT', navItems);
 
   if (!user) {
     return null;
@@ -32,10 +33,17 @@ export function DashboardLayout() {
         role={user.role}
         items={navItems}
         isOpen={sidebarOpen}
+        isCollapsed={sidebarCollapsed}
         onClose={() => setSidebarOpen(false)}
+        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
       />
 
-      <div className="sc-dashboard__shell">
+      <div
+        className={classNames(
+          'sc-dashboard__shell',
+          sidebarCollapsed && 'sc-dashboard__shell--collapsed'
+        )}
+      >
         <TopBar pageTitle={pageTitle} onOpenSidebar={() => setSidebarOpen(true)} />
 
         <main className="sc-dashboard__content">
