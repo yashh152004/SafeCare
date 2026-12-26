@@ -1,5 +1,6 @@
 package com.safecarespace.auth.storage;
 
+import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -9,6 +10,9 @@ import org.springframework.web.multipart.MultipartFile;
  */
 public interface CertificateStorageService {
 
+    record StoredCertificate(byte[] content, MediaType mediaType, String filename) {
+    }
+
     /**
      * Validates and stores a doctor's uploaded certificate image.
      *
@@ -16,4 +20,12 @@ public interface CertificateStorageService {
      * @return opaque private storage reference
      */
     String storeCertificate(MultipartFile file);
+
+    /**
+     * Loads a previously stored private certificate for authorized admin review.
+     *
+     * @param certificateReference opaque storage reference saved on the User entity
+     * @return stored certificate bytes, media type, and sanitized filename
+     */
+    StoredCertificate loadCertificate(String certificateReference);
 }

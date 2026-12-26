@@ -1,30 +1,15 @@
-import { Card, PageHeader } from '@/components/common';
-import { DataTablePlaceholder } from '@/components/tables';
+import { PageHeader } from '@/components/common';
 import { ApprovalRulesPlaceholder } from '../components/ApprovalRulesPlaceholder';
+import { PendingApprovalsPanel } from '../components/PendingApprovalsPanel';
 
 export function PendingRequestsPage() {
   return (
     <div className="sc-stack">
       <PageHeader
-        title="Pending Approvals"
-        subtitle="Review pending user registrations and restricted medical-record access requests."
+        title="Pending Doctor Approvals"
+        subtitle="Review newly registered doctors. All three administrators must approve before a doctor can log in."
       />
-
-      <Card title="Pending Requests Queue" subtitle="Awaiting administrator review">
-        <DataTablePlaceholder
-          columns={[
-            'Request ID',
-            'Type',
-            'Applicant / Target',
-            'Role',
-            'Votes Progress',
-            'Submitted At',
-            'Actions',
-          ]}
-          emptyMessage="There are no pending approval requests at this time."
-        />
-      </Card>
-
+      <PendingApprovalsPanel />
       <ApprovalRulesPlaceholder />
     </div>
   );

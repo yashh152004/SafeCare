@@ -59,7 +59,9 @@ export function RegistrationPage() {
       <div className="sc-auth-heading">
         <h1 className="sc-auth-heading__title">Create your account</h1>
         <p className="sc-auth-heading__subtitle">
-          All three admins check every new account before it can be used.
+          {draft.role === 'DOCTOR'
+            ? 'Doctor accounts are reviewed and approved independently by all three administrators before login.'
+            : 'Register your account to access your SafeCare Space role portal immediately.'}
         </p>
       </div>
 
@@ -160,29 +162,50 @@ export function RegistrationPage() {
 
           <div className="sc-approval-strip">
             <div className="sc-approval-strip__title">What happens next</div>
-            <ol className="sc-steps-list">
-              <li className="sc-steps-list__item">
-                <span className="sc-steps-list__num">1</span>
-                <div>
-                  <div className="sc-steps-list__title">You send your details</div>
-                  <p className="sc-steps-list__desc">Your account starts as PENDING.</p>
-                </div>
-              </li>
-              <li className="sc-steps-list__item">
-                <span className="sc-steps-list__num">2</span>
-                <div>
-                  <div className="sc-steps-list__title">Three admins review it</div>
-                  <p className="sc-steps-list__desc">Each admin votes separately.</p>
-                </div>
-              </li>
-              <li className="sc-steps-list__item">
-                <span className="sc-steps-list__num">3</span>
-                <div>
-                  <div className="sc-steps-list__title">Your account opens</div>
-                  <p className="sc-steps-list__desc">After all three approve, you can log in.</p>
-                </div>
-              </li>
-            </ol>
+            {draft.role === 'DOCTOR' ? (
+              <ol className="sc-steps-list">
+                <li className="sc-steps-list__item">
+                  <span className="sc-steps-list__num">1</span>
+                  <div>
+                    <div className="sc-steps-list__title">You send your details</div>
+                    <p className="sc-steps-list__desc">Your doctor account starts as PENDING.</p>
+                  </div>
+                </li>
+                <li className="sc-steps-list__item">
+                  <span className="sc-steps-list__num">2</span>
+                  <div>
+                    <div className="sc-steps-list__title">All three admins review it</div>
+                    <p className="sc-steps-list__desc">Admin 1, Admin 2, and Admin 3 each vote separately.</p>
+                  </div>
+                </li>
+                <li className="sc-steps-list__item">
+                  <span className="sc-steps-list__num">3</span>
+                  <div>
+                    <div className="sc-steps-list__title">Your account opens</div>
+                    <p className="sc-steps-list__desc">After all three approve, you can log in.</p>
+                  </div>
+                </li>
+              </ol>
+            ) : (
+              <ol className="sc-steps-list">
+                <li className="sc-steps-list__item">
+                  <span className="sc-steps-list__num">1</span>
+                  <div>
+                    <div className="sc-steps-list__title">Account created immediately</div>
+                    <p className="sc-steps-list__desc">Your details are validated and saved securely.</p>
+                  </div>
+                </li>
+                <li className="sc-steps-list__item">
+                  <span className="sc-steps-list__num">2</span>
+                  <div>
+                    <div className="sc-steps-list__title">Direct sign-in access</div>
+                    <p className="sc-steps-list__desc">
+                      Log in right away to open your {roleMeta.label} dashboard.
+                    </p>
+                  </div>
+                </li>
+              </ol>
+            )}
           </div>
         </aside>
       </div>

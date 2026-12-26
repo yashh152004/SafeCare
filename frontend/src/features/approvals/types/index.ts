@@ -1,18 +1,44 @@
-import type { ApprovalRequest, ApprovalRequestType, ApprovalStatus } from '@/types';
+import type { AccountStatus, ApprovalStatus, UserRole } from '@/types';
 
-/**
- * Phase 2 feature-local types for Three-Level Admin Approval.
- * Shared ApprovalStatus and ApprovalRequest definitions live in '@/types'.
- */
+export type ApprovalDecision = 'APPROVED' | 'REJECTED';
+
 export interface ApprovalVotePayload {
   requestId: string;
-  decision: 'APPROVED' | 'REJECTED';
+  decision: ApprovalDecision;
   reason?: string;
 }
 
-export interface ApprovalFilterParams {
-  status?: ApprovalStatus;
-  requestType?: ApprovalRequestType;
+export interface ApprovalVoteRecord {
+  id: string;
+  adminUserId: string;
+  adminName: string;
+  adminEmail: string;
+  decision: ApprovalDecision;
+  reason?: string;
+  decidedAt: string;
 }
 
-export type ApprovalListItem = ApprovalRequest;
+export interface DoctorApprovalRequest {
+  id: string;
+  requestType: string;
+  status: ApprovalStatus;
+  targetUserId: string;
+  applicantName: string;
+  applicantEmail: string;
+  applicantPhone: string;
+  applicantRole: UserRole;
+  applicantAccountStatus: AccountStatus;
+  registrationNumber?: string;
+  specialisation?: string;
+  qualification?: string;
+  organisation?: string;
+  hasCertificate: boolean;
+  approvalsCount: number;
+  requiredApprovals: number;
+  currentAdminHasVoted: boolean;
+  currentAdminDecision?: ApprovalDecision;
+  rejectionReason?: string;
+  votes: ApprovalVoteRecord[];
+  createdAt: string;
+  updatedAt: string;
+}

@@ -60,15 +60,15 @@ class AuthRegistrationIntegrationTest {
                         .param("gender", "Female"))
                 .andExpect(status().isCreated())
                 .andExpect(cookie().doesNotExist("SAFECARE_AUTH"))
-                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"))
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.message").value(
-                        "Registration successful. Your account is awaiting administrator approval."
+                        "Registration successful. You can now sign in with your email and password."
                 ));
 
         User saved = userRepository.findByEmailIgnoreCase("asha.patient@example.com").orElseThrow();
         assertThat(saved.getId()).isNotNull();
         assertThat(saved.getRole()).isEqualTo(UserRole.PATIENT);
-        assertThat(saved.getAccountStatus()).isEqualTo(AccountStatus.PENDING_APPROVAL);
+        assertThat(saved.getAccountStatus()).isEqualTo(AccountStatus.ACTIVE);
         assertThat(saved.getPasswordHash()).isNotEqualTo("SafeCare@2026");
         assertThat(saved.getPasswordHash()).startsWith("$2");
         assertThat(passwordEncoder.matches("SafeCare@2026", saved.getPasswordHash())).isTrue();
@@ -122,7 +122,7 @@ class AuthRegistrationIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -139,7 +139,7 @@ class AuthRegistrationIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -156,7 +156,7 @@ class AuthRegistrationIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
     }
 
     @Test
