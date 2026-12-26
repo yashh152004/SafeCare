@@ -11,6 +11,7 @@ import java.util.List;
 public class AdminBootstrapProperties {
 
     private boolean enabled = false;
+    private boolean syncDevAdmins = false;
     private List<AdminSeedAccount> admins = new ArrayList<>();
 
     public boolean isEnabled() {
@@ -19,6 +20,14 @@ public class AdminBootstrapProperties {
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
+    }
+
+    public boolean isSyncDevAdmins() {
+        return syncDevAdmins;
+    }
+
+    public void setSyncDevAdmins(boolean syncDevAdmins) {
+        this.syncDevAdmins = syncDevAdmins;
     }
 
     public List<AdminSeedAccount> getAdmins() {

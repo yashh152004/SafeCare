@@ -13,6 +13,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Controlled provisioning for the three independent SafeCare Space administrator accounts
@@ -55,6 +57,19 @@ public class AdminBootstrapRunner implements ApplicationRunner {
             throw new IllegalStateException(
                     "SafeCare Space permits at most " + MAX_ADMIN_ACCOUNTS + " administrator accounts."
             );
+        }
+
+        if (properties.isSyncDevAdmins() && !configuredAdmins.isEmpty()) {
+            Set<String> configuredEmails = configuredAdmins.stream()
+                    .map(seed -> seed.getEmail().trim().toLowerCase())
+                    .collect(Collectors.toSet());
+            for (User existingAdmin : userRepository.findByRole(UserRole.ADMIN)) {
+                if (!configuredEmails.contains(existingAdmin.getEmail().toLowerCase())) {
+                    userRepository.delete(existingAdmin);
+                    log.info("Removed stale dev admin account ({}) before provisioning configured admins.",
+                            existingAdmin.getEmail());
+                }
+            }
         }
 
         StrongPasswordValidator passwordValidator = new StrongPasswordValidator();
