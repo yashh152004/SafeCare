@@ -7,83 +7,87 @@ import com.safecarespace.user.entity.User;
 import com.safecarespace.user.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 /**
- * Controlled initial administrator provisioning via environment variables.
- * Disabled by default (app.bootstrap.admin.enabled=false).
- * Never hardcodes administrator credentials.
+ * Controlled provisioning for the three independent SafeCare Space administrator accounts
+ * (Admin 1, Admin 2, Admin 3). Strictly enforces a maximum of 3 ADMIN accounts.
+ * Disabled by default (app.bootstrap.enabled=false); never hardcodes passwords in source code.
  */
 @Component
 public class AdminBootstrapRunner implements ApplicationRunner {
+
+    public static final int MAX_ADMIN_ACCOUNTS = 3;
 
     private static final Logger log = LoggerFactory.getLogger(AdminBootstrapRunner.class);
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final boolean enabled;
-    private final String fullName;
-    private final String email;
-    private final String phone;
-    private final String password;
+    private final AdminBootstrapProperties properties;
 
     public AdminBootstrapRunner(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            @Value("${app.bootstrap.admin.enabled:false}") boolean enabled,
-            @Value("${app.bootstrap.admin.full-name:}") String fullName,
-            @Value("${app.bootstrap.admin.email:}") String email,
-            @Value("${app.bootstrap.admin.phone:}") String phone,
-            @Value("${app.bootstrap.admin.password:}") String password
+            AdminBootstrapProperties properties
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
-        this.enabled = enabled;
-        this.fullName = fullName;
-        this.email = email;
-        this.phone = phone;
-        this.password = password;
+        this.properties = properties;
     }
 
     @Override
     public void run(ApplicationArguments args) {
-        if (!enabled) {
-            return;
-        }
-        if (email == null || email.isBlank() || password == null || password.isBlank()
-                || fullName == null || fullName.isBlank()) {
-            throw new IllegalStateException(
-                    "APP_BOOTSTRAP_ADMIN_ENABLED is true, but APP_BOOTSTRAP_ADMIN_NAME, " +
-                            "APP_BOOTSTRAP_ADMIN_EMAIL, and APP_BOOTSTRAP_ADMIN_PASSWORD must be provided."
-            );
-        }
-
-        StrongPasswordValidator validator = new StrongPasswordValidator();
-        if (!validator.isValid(password, null)) {
-            throw new IllegalStateException(
-                    "APP_BOOTSTRAP_ADMIN_PASSWORD does not meet password strength requirements."
-            );
-        }
-
-        String normalizedEmail = email.trim().toLowerCase();
-        if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            log.info("Controlled admin bootstrap skipped: account already exists for configured admin email.");
+        if (!properties.isEnabled()) {
             return;
         }
 
-        User admin = new User();
-        admin.setFullName(fullName.trim());
-        admin.setEmail(normalizedEmail);
-        admin.setPhone((phone == null || phone.isBlank()) ? "+0000000000" : phone.trim());
-        admin.setPasswordHash(passwordEncoder.encode(password));
-        admin.setRole(UserRole.ADMIN);
-        admin.setAccountStatus(AccountStatus.ACTIVE);
+        List<AdminBootstrapProperties.AdminSeedAccount> configuredAdmins = properties.getAdmins()
+                .stream()
+                .filter(AdminBootstrapProperties.AdminSeedAccount::isConfigured)
+                .toList();
 
-        userRepository.save(admin);
-        log.info("Controlled admin bootstrap provisioned an ACTIVE ADMIN account.");
+        if (configuredAdmins.size() > MAX_ADMIN_ACCOUNTS) {
+            throw new IllegalStateException(
+                    "SafeCare Space permits at most " + MAX_ADMIN_ACCOUNTS + " administrator accounts."
+            );
+        }
+
+        StrongPasswordValidator passwordValidator = new StrongPasswordValidator();
+
+        for (AdminBootstrapProperties.AdminSeedAccount seed : configuredAdmins) {
+            String normalizedEmail = seed.getEmail().trim().toLowerCase();
+            if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
+                continue;
+            }
+
+            if (userRepository.countByRole(UserRole.ADMIN) >= MAX_ADMIN_ACCOUNTS) {
+                log.warn("Admin bootstrap cap reached ({} ADMIN accounts already exist).", MAX_ADMIN_ACCOUNTS);
+                break;
+            }
+
+            if (!passwordValidator.isValid(seed.getPassword(), null)) {
+                throw new IllegalStateException(
+                        "Configured bootstrap admin password does not meet password strength requirements."
+                );
+            }
+
+            User admin = new User();
+            admin.setFullName(seed.getFullName().trim());
+            admin.setEmail(normalizedEmail);
+            admin.setPhone((seed.getPhone() == null || seed.getPhone().isBlank())
+                    ? "+0000000000"
+                    : seed.getPhone().trim());
+            admin.setPasswordHash(passwordEncoder.encode(seed.getPassword()));
+            admin.setRole(UserRole.ADMIN);
+            admin.setAccountStatus(AccountStatus.ACTIVE);
+
+            userRepository.save(admin);
+            log.info("Controlled admin bootstrap provisioned ACTIVE ADMIN account ({}).", seed.getFullName().trim());
+        }
     }
 }

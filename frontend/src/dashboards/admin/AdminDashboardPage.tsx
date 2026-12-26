@@ -1,10 +1,26 @@
-import { Card, PageHeader, PlaceholderSection, Tabs, type TabItem } from '@/components/common';
+import { useState } from 'react';
+import { Badge, Card, PageHeader, PlaceholderSection, Tabs, type TabItem } from '@/components/common';
 import { DataTablePlaceholder } from '@/components/tables';
 import { ROLE_METADATA } from '@/constants';
+import { ApprovalHistoryPanel, PendingApprovalsPanel } from '@/features/approvals';
 import { DashboardProfileSummary } from '../components/DashboardProfileSummary';
 
 export function AdminDashboardPage() {
+  const [pendingCount, setPendingCount] = useState<number | null>(null);
+
   const tabs: TabItem[] = [
+    {
+      id: 'approvals',
+      label: pendingCount !== null && pendingCount > 0
+        ? `Pending Approvals (${pendingCount})`
+        : 'Pending Approvals',
+      content: <PendingApprovalsPanel onCountChange={setPendingCount} />,
+    },
+    {
+      id: 'approval-history',
+      label: 'Approval History',
+      content: <ApprovalHistoryPanel />,
+    },
     {
       id: 'overview',
       label: 'Overview',
@@ -12,16 +28,26 @@ export function AdminDashboardPage() {
         <div className="sc-stack">
           <DashboardProfileSummary />
           <div className="sc-grid-2">
-            <Card title="Pending Approvals" subtitle="Account and restricted-access reviews">
+            <Card
+              title="Doctor Approval Queue"
+              subtitle="Requires 3 independent administrator approvals"
+              headerAction={
+                pendingCount !== null ? (
+                  <Badge variant={pendingCount > 0 ? 'warning' : 'success'}>
+                    {pendingCount} Pending
+                  </Badge>
+                ) : undefined
+              }
+            >
               <PlaceholderSection
-                title="No pending requests"
-                description="Pending registrations and restricted medical-record access requests will appear here."
+                title="Three-Admin Governance"
+                description="Use the Pending Approvals tab to approve or reject doctor registrations. Each of the 3 administrators votes independently."
               />
             </Card>
-            <Card title="Security & Verification" subtitle="Certificates and activity alerts">
+            <Card title="Verification & Security" subtitle="Certificates and activity alerts">
               <PlaceholderSection
                 title="No alerts to review"
-                description="Doctor certificate reviews and rule-based security alerts will appear here."
+                description="Doctor certificate OCR reviews and security alerts will appear here when available."
               />
             </Card>
           </div>
@@ -36,46 +62,6 @@ export function AdminDashboardPage() {
           <DataTablePlaceholder
             columns={['Full Name', 'Email', 'Role', 'Account Status', 'Registered At', 'Actions']}
             emptyMessage="No user accounts to display yet."
-          />
-        </Card>
-      ),
-    },
-    {
-      id: 'approvals',
-      label: 'Pending Approvals',
-      content: (
-        <Card title="Three-Admin Approval Queue" subtitle="Registration and special-access requests">
-          <DataTablePlaceholder
-            columns={[
-              'Request ID',
-              'Type',
-              'Applicant',
-              'Role',
-              'Votes Progress',
-              'Submitted At',
-              'Actions',
-            ]}
-            emptyMessage="There are no pending approval requests at this time."
-          />
-        </Card>
-      ),
-    },
-    {
-      id: 'approval-history',
-      label: 'Approval History',
-      content: (
-        <Card title="Completed Decisions">
-          <DataTablePlaceholder
-            columns={[
-              'Request ID',
-              'Type',
-              'Target User',
-              'Final Status',
-              'Administrator Votes',
-              'Reason',
-              'Completed At',
-            ]}
-            emptyMessage="No completed approval decisions yet."
           />
         </Card>
       ),
@@ -133,7 +119,7 @@ export function AdminDashboardPage() {
   return (
     <div className="sc-stack">
       <PageHeader title="Administrator Dashboard" subtitle={ROLE_METADATA.ADMIN.description} />
-      <Tabs items={tabs} defaultTabId="overview" ariaLabel="Administrator workspace sections" />
+      <Tabs items={tabs} defaultTabId="approvals" ariaLabel="Administrator workspace sections" />
     </div>
   );
 }

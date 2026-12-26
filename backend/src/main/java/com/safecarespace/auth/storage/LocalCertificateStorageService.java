@@ -3,6 +3,7 @@ package com.safecarespace.auth.storage;
 import com.safecarespace.common.exception.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -16,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * Private filesystem implementation of CertificateStorageService.
@@ -27,6 +29,9 @@ public class LocalCertificateStorageService implements CertificateStorageService
 
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of("jpg", "jpeg", "png");
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("image/jpeg", "image/jpg", "image/png");
+    private static final String REFERENCE_PREFIX = "cert:";
+    private static final Pattern SAFE_FILENAME_PATTERN =
+            Pattern.compile("^[a-fA-F0-9-]{36}\\.(jpg|jpeg|png)$");
 
     private final Path storageRoot;
     private final long maxSizeBytes;
@@ -101,12 +106,54 @@ public class LocalCertificateStorageService implements CertificateStorageService
             try (InputStream in = file.getInputStream()) {
                 Files.copy(in, targetPath, StandardCopyOption.REPLACE_EXISTING);
             }
-            return "cert:" + storedFileName;
+            return REFERENCE_PREFIX + storedFileName;
         } catch (IOException ex) {
             throw new ApiException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "CERTIFICATE_STORAGE_ERROR",
                     "Unable to store certificate securely at this time."
+            );
+        }
+    }
+
+    @Override
+    public StoredCertificate loadCertificate(String certificateReference) {
+        if (certificateReference == null || !certificateReference.startsWith(REFERENCE_PREFIX)) {
+            throw new ApiException(
+                    HttpStatus.NOT_FOUND,
+                    "CERTIFICATE_NOT_FOUND",
+                    "No valid medical certificate was found for this doctor."
+            );
+        }
+
+        String fileName = certificateReference.substring(REFERENCE_PREFIX.length()).trim();
+        if (!SAFE_FILENAME_PATTERN.matcher(fileName).matches()) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "INVALID_CERTIFICATE_REFERENCE",
+                    "Invalid certificate storage reference."
+            );
+        }
+
+        Path resolvedPath = storageRoot.resolve(fileName).normalize();
+        if (!resolvedPath.startsWith(storageRoot) || !Files.isRegularFile(resolvedPath)) {
+            throw new ApiException(
+                    HttpStatus.NOT_FOUND,
+                    "CERTIFICATE_NOT_FOUND",
+                    "Uploaded certificate file could not be located in private storage."
+            );
+        }
+
+        try {
+            byte[] content = Files.readAllBytes(resolvedPath);
+            String extension = extractExtension(fileName);
+            MediaType mediaType = "png".equals(extension) ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
+            return new StoredCertificate(content, mediaType, "doctor-certificate." + extension);
+        } catch (IOException ex) {
+            throw new ApiException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "CERTIFICATE_READ_ERROR",
+                    "Unable to read stored medical certificate."
             );
         }
     }
