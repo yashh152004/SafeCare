@@ -15,9 +15,7 @@ interface RoleOptionItem {
 const PUBLIC_ROLE_OPTIONS: RoleOptionItem[] = [
   { role: 'PATIENT', label: 'Patient', hint: 'Personal care & records' },
   { role: 'DOCTOR', label: 'Doctor', hint: 'Clinical care & records' },
-  { role: 'NURSE', label: 'Nurse', hint: 'Assigned patient care' },
   { role: 'SAFETY_OFFICER', label: 'Safety Officer', hint: 'Radiation monitoring' },
-  { role: 'ASTRONAUT', label: 'Astronaut', hint: 'Career radiation log' },
 ];
 
 export interface RoleSelectorProps {

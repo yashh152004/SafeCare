@@ -67,7 +67,7 @@ export function ExposureSummaryPage() {
                   <tr key={p.personId}>
                     <td>{p.personName}</td>
                     <td>{ROLE_METADATA[p.role].label}</td>
-                    <td>{p.measurementPeriod === 'CAREER' ? 'Career' : 'Last 12 months'}</td>
+                    <td>Last 12 months</td>
                     <td>{p.totalMsv}</td>
                     <td>
                       <Badge variant={p.badge}>{p.status}</Badge>

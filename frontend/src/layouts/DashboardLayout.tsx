@@ -12,7 +12,7 @@ import {
 import './layouts.css';
 
 /**
- * Single reusable authenticated dashboard layout for all six user roles (Phase 1B).
+ * Single reusable authenticated dashboard layout for all four user roles (Phase 1B).
  * Sidebar navigation is generated strictly from the authenticated user's role.
  */
 export function DashboardLayout() {

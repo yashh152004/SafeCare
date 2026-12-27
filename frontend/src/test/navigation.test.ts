@@ -3,7 +3,7 @@ import { getNavigationForRole, ROUTES } from '@/constants';
 import type { UserRole } from '@/types';
 
 describe('Central Role-Based Navigation Configuration', () => {
-  it('returns strictly scoped navigation for each of the six valid roles', () => {
+  it('returns strictly scoped navigation for each of the four valid roles', () => {
     const adminPaths = getNavigationForRole('ADMIN').map((i) => i.path);
     expect(adminPaths).toEqual([
       ROUTES.ADMIN.DASHBOARD,
@@ -32,16 +32,7 @@ describe('Central Role-Based Navigation Configuration', () => {
       ROUTES.DOCTOR.RECORDS,
       ROUTES.DOCTOR.PROFILE,
     ]);
-    expect(doctorPaths.some((p) => p.startsWith('/nurse'))).toBe(false);
-
-    const nursePaths = getNavigationForRole('NURSE').map((i) => i.path);
-    expect(nursePaths).toEqual([
-      ROUTES.NURSE.DASHBOARD,
-      ROUTES.NURSE.ASSIGNED_PATIENTS,
-      ROUTES.NURSE.RECORDS,
-      ROUTES.NURSE.PROFILE,
-    ]);
-    expect(nursePaths.some((p) => p.startsWith('/doctor'))).toBe(false);
+    expect(doctorPaths.some((p) => p.startsWith('/patient'))).toBe(false);
 
     const safetyOfficerPaths = getNavigationForRole('SAFETY_OFFICER').map((i) => i.path);
     expect(safetyOfficerPaths).toEqual([
@@ -50,15 +41,7 @@ describe('Central Role-Based Navigation Configuration', () => {
       ROUTES.SAFETY_OFFICER.EXPOSURE_SUMMARY,
       ROUTES.SAFETY_OFFICER.PROFILE,
     ]);
-    expect(safetyOfficerPaths.some((p) => p.startsWith('/astronaut'))).toBe(false);
-
-    const astronautPaths = getNavigationForRole('ASTRONAUT').map((i) => i.path);
-    expect(astronautPaths).toEqual([
-      ROUTES.ASTRONAUT.DASHBOARD,
-      ROUTES.ASTRONAUT.MY_RADIATION,
-      ROUTES.ASTRONAUT.PROFILE,
-    ]);
-    expect(astronautPaths.some((p) => p.startsWith('/safety-officer'))).toBe(false);
+    expect(safetyOfficerPaths.some((p) => p.startsWith('/admin'))).toBe(false);
   });
 
   it('returns an empty navigation list for unknown or invalid roles', () => {

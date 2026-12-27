@@ -21,11 +21,8 @@ function dateText(yearsAgo = 0): string {
 
 /** What the person's total and colour will be after saving. */
 function preview(person: RadiationSummaryItem, amount: number, date: string) {
-  const astronaut = person.role === 'ASTRONAUT';
-  const limits = astronaut
-    ? RADIATION_DEMO_THRESHOLDS.ASTRONAUT
-    : RADIATION_DEMO_THRESHOLDS.HOSPITAL_STAFF;
-  const counts = astronaut || date >= dateText(1);
+  const limits = RADIATION_DEMO_THRESHOLDS.HOSPITAL_STAFF;
+  const counts = date >= dateText(1);
   const total = Number((person.totalMsv + (counts ? amount : 0)).toFixed(3));
 
   if (total >= limits.redMsv) return { total, colour: 'RED', badge: 'danger' as const };

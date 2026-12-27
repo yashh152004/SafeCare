@@ -30,7 +30,7 @@ import java.util.Set;
  * Enforces:
  * - Stateless JWT authentication via HttpOnly cookies (with Bearer fallback for API clients).
  * - Double-submit CSRF cookie protection for cookie-authenticated mutations.
- * - URL-level and method-level (@EnableMethodSecurity) role authorization across all six roles.
+ * - URL-level and method-level (@EnableMethodSecurity) role authorization across all four roles.
  */
 @Configuration
 @EnableWebSecurity
@@ -110,9 +110,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/patient/**").hasRole("PATIENT")
                         .requestMatchers("/api/doctor/**").hasRole("DOCTOR")
-                        .requestMatchers("/api/nurse/**").hasRole("NURSE")
                         .requestMatchers("/api/safety-officer/**").hasRole("SAFETY_OFFICER")
-                        .requestMatchers("/api/astronaut/**").hasRole("ASTRONAUT")
 
                         .anyRequest().authenticated()
                 )

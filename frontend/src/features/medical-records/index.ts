@@ -1,6 +1,5 @@
 export { PatientRecordsPage } from './pages/PatientRecordsPage';
 export { DoctorRecordsPage } from './pages/DoctorRecordsPage';
-export { NurseRecordsPage } from './pages/NurseRecordsPage';
 export {
   RecordDetailsPlaceholder,
   AddRecordPlaceholder,

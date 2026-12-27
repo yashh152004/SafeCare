@@ -25,9 +25,9 @@ This document defines module ownership boundaries and collaboration rules so eac
 |---|---|---|---|---|
 | **Phase 1** | Project Foundation & Authentication (Registration, Login, JWT, Role Guards) | `frontend/src/features/authentication/`, `frontend/src/services/auth/`, `frontend/src/context/` | `com.safecarespace.config`, `common`, `security`, `auth` | `users` |
 | **Phase 2** | Three-Level Admin Approval (Pending Queue, Voting Rules, Approval History) | `frontend/src/features/approvals/`, `frontend/src/dashboards/admin/` | `com.safecarespace.approval` | `approval_requests`, `approval_votes`, `users` |
-| **Phase 3** | Patient–Doctor Connections & Nurse Assignment | `frontend/src/features/patient-doctor-connections/` | `com.safecarespace.connection` | `connections` |
+| **Phase 3** | Patient–Doctor Connections & Appointments | `frontend/src/features/patient-doctor-connections/` | `com.safecarespace.connection` | `connections` |
 | **Phase 4** | Medical Records & Time-Limited Restricted Access | `frontend/src/features/medical-records/` | `com.safecarespace.medicalrecord` | `medical_records`, `approval_requests` |
-| **Phase 5** | Radiation Safety Tracking (Staff 12-month & Astronaut Career) | `frontend/src/features/radiation-safety/`, `frontend/src/dashboards/safety-officer/`, `frontend/src/dashboards/astronaut/` | `com.safecarespace.radiation` | `dose_readings` |
+| **Phase 5** | Radiation Safety Tracking (Staff, 12 months) | `frontend/src/features/radiation-safety/`, `frontend/src/dashboards/safety-officer/` | `com.safecarespace.radiation` | `dose_readings` |
 | **Phase 6** | Certificate Information Check & Activity History / Security Alerts | `frontend/src/features/certificate-verification/`, `frontend/src/features/activity-history/` | `com.safecarespace.certificate`, `com.safecarespace.audit` | `users` (`certificate_ref`), `audit_log` |
 
 ---

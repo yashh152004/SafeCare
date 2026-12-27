@@ -140,39 +140,6 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     roles: ['DOCTOR'],
   },
 
-  // NURSE
-  {
-    id: 'nurse-dashboard',
-    label: 'Dashboard',
-    path: ROUTES.NURSE.DASHBOARD,
-    icon: 'dashboard',
-    roles: ['NURSE'],
-    phaseTag: 'Phase 1B',
-  },
-  {
-    id: 'nurse-assigned-patients',
-    label: 'Assigned Patients',
-    path: ROUTES.NURSE.ASSIGNED_PATIENTS,
-    icon: 'patients',
-    roles: ['NURSE'],
-    phaseTag: 'Phase 3',
-  },
-  {
-    id: 'nurse-records',
-    label: 'Medical Records',
-    path: ROUTES.NURSE.RECORDS,
-    icon: 'records',
-    roles: ['NURSE'],
-    phaseTag: 'Phase 4',
-  },
-  {
-    id: 'nurse-profile',
-    label: 'Profile',
-    path: ROUTES.NURSE.PROFILE,
-    icon: 'profile',
-    roles: ['NURSE'],
-  },
-
   // SAFETY OFFICER
   {
     id: 'safety-officer-dashboard',
@@ -205,31 +172,6 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     icon: 'profile',
     roles: ['SAFETY_OFFICER'],
   },
-
-  // ASTRONAUT
-  {
-    id: 'astronaut-dashboard',
-    label: 'Dashboard',
-    path: ROUTES.ASTRONAUT.DASHBOARD,
-    icon: 'dashboard',
-    roles: ['ASTRONAUT'],
-    phaseTag: 'Phase 1B',
-  },
-  {
-    id: 'astronaut-my-radiation',
-    label: 'My Radiation History',
-    path: ROUTES.ASTRONAUT.MY_RADIATION,
-    icon: 'radiation',
-    roles: ['ASTRONAUT'],
-    phaseTag: 'Phase 5',
-  },
-  {
-    id: 'astronaut-profile',
-    label: 'My Profile',
-    path: ROUTES.ASTRONAUT.PROFILE,
-    icon: 'profile',
-    roles: ['ASTRONAUT'],
-  },
 ];
 
 /**
@@ -247,7 +189,5 @@ export const ROLE_NAVIGATION_MAP: Record<UserRole, NavigationItem[]> = {
   ADMIN: getNavigationForRole('ADMIN'),
   PATIENT: getNavigationForRole('PATIENT'),
   DOCTOR: getNavigationForRole('DOCTOR'),
-  NURSE: getNavigationForRole('NURSE'),
   SAFETY_OFFICER: getNavigationForRole('SAFETY_OFFICER'),
-  ASTRONAUT: getNavigationForRole('ASTRONAUT'),
 };

@@ -108,8 +108,8 @@ describe('Phase 1B Frontend RBAC, Route Protection, Navigation & Logout', () => 
     expect(screen.getByText(/Access Restricted/i)).toBeInTheDocument();
   });
 
-  it('blocks DOCTOR from accessing /nurse/dashboard', async () => {
-    const { router } = renderAppAt('/nurse/dashboard', {
+  it('blocks DOCTOR from accessing /safety-officer/dashboard', async () => {
+    const { router } = renderAppAt('/safety-officer/dashboard', {
       user: makeUser('DOCTOR'),
       isAuthenticated: true,
     });
@@ -119,19 +119,8 @@ describe('Phase 1B Frontend RBAC, Route Protection, Navigation & Logout', () => 
     });
   });
 
-  it('blocks NURSE from accessing /doctor/dashboard', async () => {
+  it('blocks SAFETY_OFFICER from accessing /doctor/dashboard', async () => {
     const { router } = renderAppAt('/doctor/dashboard', {
-      user: makeUser('NURSE'),
-      isAuthenticated: true,
-    });
-
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/unauthorized');
-    });
-  });
-
-  it('blocks SAFETY_OFFICER from accessing /astronaut/dashboard', async () => {
-    const { router } = renderAppAt('/astronaut/dashboard', {
       user: makeUser('SAFETY_OFFICER'),
       isAuthenticated: true,
     });
@@ -141,15 +130,9 @@ describe('Phase 1B Frontend RBAC, Route Protection, Navigation & Logout', () => 
     });
   });
 
-  it('blocks ASTRONAUT from accessing /safety-officer/dashboard', async () => {
-    const { router } = renderAppAt('/safety-officer/dashboard', {
-      user: makeUser('ASTRONAUT'),
-      isAuthenticated: true,
-    });
-
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/unauthorized');
-    });
+  it.each(['/nurse/dashboard', '/astronaut/dashboard'])('no longer has %s', async (path) => {
+    renderAppAt(path, { user: makeUser('ADMIN'), isAuthenticated: true });
+    expect(await screen.findByText(/not found/i)).toBeInTheDocument();
   });
 
   it('blocks PENDING_APPROVAL users from accessing dashboards and redirects to /pending-approval', async () => {
@@ -206,11 +189,11 @@ describe('Phase 1B Frontend RBAC, Route Protection, Navigation & Logout', () => 
     const user = userEvent.setup();
     const logoutSpy = vi.fn().mockResolvedValue(undefined);
     const memoryRouter = createMemoryRouter(appRoutes, {
-      initialEntries: ['/astronaut/dashboard'],
+      initialEntries: ['/doctor/dashboard'],
     });
 
     function StatefulAuthHarness() {
-      const [currentUser, setCurrentUser] = useState<User | null>(makeUser('ASTRONAUT'));
+      const [currentUser, setCurrentUser] = useState<User | null>(makeUser('DOCTOR'));
       const value: AuthContextValue = {
         user: currentUser,
         isAuthenticated: Boolean(currentUser),

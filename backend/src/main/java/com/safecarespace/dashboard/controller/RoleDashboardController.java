@@ -51,22 +51,10 @@ public class RoleDashboardController {
         return ResponseEntity.ok(buildContext("Doctor Dashboard"));
     }
 
-    @GetMapping("/api/nurse/dashboard")
-    @PreAuthorize("hasRole('NURSE')")
-    public ResponseEntity<DashboardContextResponse> nurseDashboard() {
-        return ResponseEntity.ok(buildContext("Nurse Dashboard"));
-    }
-
     @GetMapping("/api/safety-officer/dashboard")
     @PreAuthorize("hasRole('SAFETY_OFFICER')")
     public ResponseEntity<DashboardContextResponse> safetyOfficerDashboard() {
         return ResponseEntity.ok(buildContext("Safety Officer Dashboard"));
-    }
-
-    @GetMapping("/api/astronaut/dashboard")
-    @PreAuthorize("hasRole('ASTRONAUT')")
-    public ResponseEntity<DashboardContextResponse> astronautDashboard() {
-        return ResponseEntity.ok(buildContext("Astronaut Dashboard"));
     }
 
     private DashboardContextResponse buildContext(String workspaceTitle) {

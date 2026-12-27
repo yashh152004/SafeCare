@@ -42,11 +42,11 @@ export function SafetyOfficerRadiationPage() {
     <div className="sc-stack">
       <PageHeader
         title="Radiation Management"
-        subtitle="Record radiation readings for hospital staff and astronauts."
+        subtitle="Record radiation readings for hospital staff."
       />
 
       <Alert variant="warning" title="Demonstration limits">
-        Staff (last 12 months): amber 20, red 30 mSv. Astronauts (career): amber 400, red 600 mSv.
+        Staff (last 12 months): amber 20, red 30 mSv.
       </Alert>
 
       {error && <Alert variant="danger">{error}</Alert>}

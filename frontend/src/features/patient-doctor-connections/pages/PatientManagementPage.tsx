@@ -1,30 +1,14 @@
-import { Card, PageHeader } from '@/components/common';
-import { DataTablePlaceholder } from '@/components/tables';
-import { NurseAssignmentPlaceholder } from '../components/NurseAssignmentPlaceholder';
+import { PageHeader } from '@/components/common';
+import { DoctorPatientsPanel } from '../components/DoctorPatientsPanel';
 
 export function PatientManagementPage() {
   return (
     <div className="sc-stack">
       <PageHeader
         title="My Patients"
-        subtitle="Review incoming patient requests, view connected patients, and manage nurse assignments."
+        subtitle="Review new requests, set appointments and see your connected patients."
       />
-
-      <Card title="Incoming Connection Requests">
-        <DataTablePlaceholder
-          columns={['Patient', 'Requested At', 'Status', 'Actions']}
-          emptyMessage="No incoming patient connection requests."
-        />
-      </Card>
-
-      <Card title="Connected Patients">
-        <DataTablePlaceholder
-          columns={['Patient', 'Connected Since', 'Assigned Nurse', 'Actions']}
-          emptyMessage="No connected patients yet."
-        />
-      </Card>
-
-      <NurseAssignmentPlaceholder />
+      <DoctorPatientsPanel />
     </div>
   );
 }

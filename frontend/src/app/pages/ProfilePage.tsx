@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Badge, Button, Card, PageHeader } from '@/components/common';
 import { Alert, LoadingSpinner } from '@/components/feedback';
-import { FormField, Input, Select } from '@/components/forms';
+import { FormField, Input, Select, SpecialisationField } from '@/components/forms';
 import { ROLE_METADATA } from '@/constants';
 import { authService, PasswordInput } from '@/features/authentication';
 import { useAuth } from '@/hooks';
@@ -106,8 +106,7 @@ export function ProfilePage() {
         dateOfBirth: profile.role === 'PATIENT' && dateOfBirth ? dateOfBirth : undefined,
         gender: profile.role === 'PATIENT' ? gender : undefined,
         specialisation: profile.role === 'DOCTOR' ? specialisation.trim() : undefined,
-        qualification:
-          profile.role === 'DOCTOR' || profile.role === 'NURSE' ? qualification.trim() : undefined,
+        qualification: profile.role === 'DOCTOR' ? qualification.trim() : undefined,
         organisation:
           profile.role !== 'PATIENT' && profile.role !== 'ADMIN' ? organisation.trim() : undefined,
       });
@@ -238,21 +237,16 @@ export function ProfilePage() {
             )}
 
             {profile.role === 'DOCTOR' && (
-              <FormField
+              <SpecialisationField
                 id="prof-spec"
-                label="Specialisation"
+                value={specialisation}
+                onChange={setSpecialisation}
                 error={profileFieldErrors.specialisation}
-              >
-                <Input
-                  id="prof-spec"
-                  value={specialisation}
-                  onChange={(e) => setSpecialisation(e.target.value)}
-                  disabled={savingProfile}
-                />
-              </FormField>
+                disabled={savingProfile}
+              />
             )}
 
-            {(profile.role === 'DOCTOR' || profile.role === 'NURSE') && (
+            {profile.role === 'DOCTOR' && (
               <FormField
                 id="prof-qual"
                 label="Qualification"

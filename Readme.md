@@ -111,10 +111,8 @@ Each role folder contains its dashboard entry page (`*DashboardPage.tsx`) and it
 |---|---|---|---|
 | `dashboards/admin/` | `/admin/dashboard` | Entry workspace & sidebar nav for Admin 1, Admin 2, and Admin 3 (approval queue overview, certificate checks, security alerts). | **Phase 1** (shell), **Phase 2** (approvals), **Phase 6** (certificates & audit) |
 | `dashboards/patient/` | `/patient/dashboard` | Entry workspace & sidebar nav for Patients (doctor connections & personal medical records overview). | **Phase 1** (shell), **Phase 3** (connections), **Phase 4** (records) |
-| `dashboards/doctor/` | `/doctor/dashboard` | Entry workspace & sidebar nav for Doctors (incoming patient requests, nurse assignment, clinical records). | **Phase 1** (shell), **Phase 3** (patients/nurses), **Phase 4** (records) |
-| `dashboards/nurse/` | `/nurse/dashboard` | Entry workspace & sidebar nav for Nurses (assigned patients & read-only normal medical records). | **Phase 1** (shell), **Phase 3** (assigned patients), **Phase 4** (normal records) |
+| `dashboards/doctor/` | `/doctor/dashboard` | Entry workspace & sidebar nav for Doctors (incoming patient requests, appointments, clinical records). | **Phase 1** (shell), **Phase 3** (patients), **Phase 4** (records) |
 | `dashboards/safety-officer/` | `/safety-officer/dashboard` | Entry workspace & sidebar nav for Safety Officers (recording radiation readings & viewing organisation exposure summaries). | **Phase 1** (shell), **Phase 5** (radiation safety) |
-| `dashboards/astronaut/` | `/astronaut/dashboard` | Entry workspace & sidebar nav for Astronauts (viewing personal mission readings, career total & colour status). | **Phase 1** (shell), **Phase 5** (radiation safety) |
 
 ---
 
@@ -126,9 +124,9 @@ Each feature folder is self-contained (`components/`, `pages/`, `services/`, `ho
 |---|---|---|---|
 | **Phase 1** | `features/authentication/` | `/login`, `/register` | User login screen, multi-role registration form (with doctor licence & certificate upload field), and authentication integration hooks. |
 | **Phase 2** | `features/approvals/` | `/admin/approvals`, `/admin/approval-history` | Three-level administrator approval workflow: pending registration & restricted-access queue, per-admin voting with mandatory rejection reason, and approval history log. |
-| **Phase 3** | `features/patient-doctor-connections/` | `/patient/doctors`, `/patient/connections`, `/doctor/patients`, `/nurse/assigned-patients` | Doctor directory search, patient connection requests, doctor accept/reject management, single-nurse assignment per patient, and nurse assigned-patient roster. |
-| **Phase 4** | `features/medical-records/` | `/patient/records`, `/doctor/records`, `/nurse/records` | Role-scoped medical record lists, record details, doctor add-record workflow (`NORMAL`/`RESTRICTED`), and time-limited restricted-access requests & approvals. |
-| **Phase 5** | `features/radiation-safety/` | `/safety-officer/radiation`, `/safety-officer/exposure-summary`, `/astronaut/my-radiation` | Safety Officer dose reading entry (`POST /doses`), dynamic exposure summary with `GREEN`/`AMBER`/`RED` demonstration status (`GET /doses/summary`), and personal/astronaut radiation history (`GET /doses/me`). |
+| **Phase 3** | `features/patient-doctor-connections/` | `/patient/doctors`, `/patient/connections`, `/doctor/patients` | Doctor directory search, patient connection requests, doctor accept/reject management, and appointments. |
+| **Phase 4** | `features/medical-records/` | `/patient/records`, `/doctor/records` | Role-scoped medical record lists, record details, doctor add-record workflow (`NORMAL`/`RESTRICTED`), and time-limited restricted-access requests & approvals. |
+| **Phase 5** | `features/radiation-safety/` | `/safety-officer/radiation`, `/safety-officer/exposure-summary` | Safety Officer dose reading entry (`POST /doses`), dynamic exposure summary with `GREEN`/`AMBER`/`RED` demonstration status (`GET /doses/summary`), and personal radiation history (`GET /doses/me`). |
 | **Phase 6** | `features/certificate-verification/` | `/admin/certificates` | Doctor certificate review queue, browser-side Tesseract.js OCR extraction, regex masking of phone/email/Aadhaar, and `MATCH`/`MISMATCH` name & licence comparison to assist admins. |
 | **Phase 6** | `features/activity-history/` | `/admin/activity-history` | Append-only platform activity log viewer and predefined rule-based security alerts (5 failed logins; 10+ record opens within 10 minutes). |
 
@@ -143,9 +141,9 @@ Each feature folder is self-contained (`components/`, `pages/`, `services/`, `ho
 | **Phase 1** | `security/` | `users` | Spring Security filter chain, JWT generation/validation, BCrypt password hashing, and server-side role enforcement. |
 | **Phase 1** | `auth/` | `users` | Registration (`/auth/register`), login (`/auth/login`), and verified session lookup (`/auth/me`). |
 | **Phase 2** | `approval/` | `approval_requests`, `approval_votes`, `users` | Enforces 3 independent admin votes, blocks self-voting, requires rejection reasons, and activates accounts or special access. |
-| **Phase 3** | `connection/` | `connections` | Serves approved doctor search, manages patient–doctor requests/decisions, and assigns one nurse per patient. |
-| **Phase 4** | `medicalrecord/` | `medical_records`, `approval_requests` | Enforces patient ownership, doctor–patient authorisation, nurse restriction blocking, and per-request expiry validation on restricted records. |
-| **Phase 5** | `radiation/` | `dose_readings` | Stores validated positive dose readings and dynamically computes 12-month (staff) and career (astronaut) totals and `GREEN`/`AMBER`/`RED` statuses. |
+| **Phase 3** | `connection/` | `connections` | Serves approved doctor search, manages patient–doctor requests, decisions, and appointments. |
+| **Phase 4** | `medicalrecord/` | `medical_records`, `approval_requests` | Enforces patient ownership, doctor–patient authorisation, and per-request expiry validation on restricted records. |
+| **Phase 5** | `radiation/` | `dose_readings` | Stores validated positive dose readings and dynamically computes 12-month staff totals and `GREEN`/`AMBER`/`RED` statuses. |
 | **Phase 6** | `certificate/` | `users` (`certificate_ref`) | Stores uploaded doctor JPG/PNG certificates securely and serves them only to authorised administrators. |
 | **Phase 6** | `audit/` | `audit_log` | Writes append-only security/activity events and evaluates failed-login and unusual record-access alert rules. |
 
@@ -171,7 +169,7 @@ Useful scripts inside `frontend/`:
 - `npm run build` — Build production bundle
 - `npm run preview` — Preview the built frontend
 
-> **Phase 1 Layout Preview:** Because backend authentication is not connected in Phase 1, the Landing and Login placeholder pages include a clearly labelled **Development Layout Preview** switcher (`VITE_ENABLE_DEV_ROLE_PREVIEW=true`) so team members can inspect all six role dashboards and feature routes immediately.
+> **Phase 1 Layout Preview:** Because backend authentication is not connected in Phase 1, the Landing and Login placeholder pages include a clearly labelled **Development Layout Preview** switcher (`VITE_ENABLE_DEV_ROLE_PREVIEW=true`) so team members can inspect all four role dashboards and feature routes immediately.
 
 ---
 
@@ -193,4 +191,4 @@ The `backend/` folder contains the Maven `pom.xml`, `application.properties` env
 
 ## Project Disclaimer
 
-SafeCare Space is an academic and software development project intended for demonstration and learning purposes. Use only fictional patient, doctor, certificate, and radiation data. Demonstration radiation thresholds (`20/30 mSv` hospital staff 12-month; `400/600 mSv` astronaut career) must never be used for real-world clinical duty or space mission clearance decisions, and browser OCR checking is an assistance tool rather than official medical verification.
+SafeCare Space is an academic and software development project intended for demonstration and learning purposes. Use only fictional patient, doctor, certificate, and radiation data. Demonstration radiation thresholds (`20/30 mSv`, hospital staff, 12 months) must never be used for real-world clinical duty decisions, and browser OCR checking is an assistance tool rather than official medical verification.

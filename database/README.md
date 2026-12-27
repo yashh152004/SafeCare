@@ -17,7 +17,7 @@ Phase 1A defines the `users` table with `UUID` primary keys:
 | `users` | Phase 1 | Stores user identity, role, BCrypt password hash, account status, and the doctor's licence number and certificate image. |
 | `approval_requests` | Phase 2 / Phase 4 | Tracks `ACCOUNT` and `SPECIAL_ACCESS` approval requests, including when special access expires. |
 | `approval_votes` | Phase 2 | Stores individual administrator votes (one vote per admin per request, rejection reason, timestamp). |
-| `connections` | Phase 3 | Stores patient–doctor relationship status and assigned nurse. |
+| `connections` | Phase 3 | Stores patient–doctor request status, appointment date and time, and who ended the connection and why. |
 | `medical_records` | Phase 4 | Stores patient medical records. `restricted` is `false` for normal records and `true` for restricted ones. |
 | `dose_readings` | Phase 5 | Stores individual radiation exposure readings (`amount_msv > 0`, `reading_date`, optional `note`). Totals and colour status are computed dynamically by the backend. |
 | `audit_log` | Phase 6 | Append-only activity and security event log. The database blocks edits and deletes. |
@@ -41,7 +41,7 @@ The tables and sample data are already on `production` and on every team member'
 SELECT COUNT(*) FROM users;
 ```
 
-The result should be 10, unless you have added or removed people on your branch.
+The result should be 8, unless you have added or removed people on your branch.
 
 ## Changing the Database
 
