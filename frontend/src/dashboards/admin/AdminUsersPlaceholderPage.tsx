@@ -6,7 +6,7 @@ export function AdminUsersPlaceholderPage() {
     <div className="sc-stack">
       <PageHeader
         title="User Management"
-        subtitle="View and oversee registered accounts across hospital staff, patients, and astronauts."
+        subtitle="View and oversee registered accounts across hospital staff and patients."
       />
 
       <Card title="Registered Accounts">

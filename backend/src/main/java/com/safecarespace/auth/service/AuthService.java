@@ -92,7 +92,7 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setRole(role);
         // Doctor accounts ALWAYS require approval from all 3 independent administrators before activation.
-        // Non-doctor public roles (Patient, Nurse, Safety Officer, Astronaut) activate immediately.
+        // Non-doctor public roles (Patient, Safety Officer) activate immediately.
         AccountStatus initialStatus = (role == UserRole.DOCTOR)
                 ? AccountStatus.PENDING_APPROVAL
                 : AccountStatus.ACTIVE;
@@ -233,25 +233,11 @@ public class AuthService {
                     errors.put("certificate", "Medical certificate image (JPG, JPEG, or PNG) is required.");
                 }
             }
-            case NURSE -> {
-                requireBlankCheck(request.getRegistrationNumber(), "registrationNumber",
-                        "Nursing registration number is required.", errors);
-                requireBlankCheck(request.getQualification(), "qualification",
-                        "Qualification is required for nurses.", errors);
-                requireBlankCheck(request.getOrganisation(), "organisation",
-                        "Hospital or clinic name is required for nurses.", errors);
-            }
             case SAFETY_OFFICER -> {
                 requireBlankCheck(request.getRegistrationNumber(), "registrationNumber",
                         "Employee identification number is required.", errors);
                 requireBlankCheck(request.getOrganisation(), "organisation",
                         "Organisation is required for safety officers.", errors);
-            }
-            case ASTRONAUT -> {
-                requireBlankCheck(request.getRegistrationNumber(), "registrationNumber",
-                        "Employee or agency identification number is required.", errors);
-                requireBlankCheck(request.getOrganisation(), "organisation",
-                        "Organisation or space agency is required for astronauts.", errors);
             }
             case ADMIN -> errors.put("role", "Administrator registration is not permitted publicly.");
         }
@@ -284,12 +270,7 @@ public class AuthService {
                 user.setOrganisation(trimOrNull(request.getOrganisation()));
                 user.setCertificateReference(certificateReference);
             }
-            case NURSE -> {
-                user.setRegistrationNumber(trimOrNull(request.getRegistrationNumber()));
-                user.setQualification(trimOrNull(request.getQualification()));
-                user.setOrganisation(trimOrNull(request.getOrganisation()));
-            }
-            case SAFETY_OFFICER, ASTRONAUT -> {
+            case SAFETY_OFFICER -> {
                 user.setRegistrationNumber(trimOrNull(request.getRegistrationNumber()));
                 user.setOrganisation(trimOrNull(request.getOrganisation()));
             }

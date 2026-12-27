@@ -10,10 +10,10 @@ const PLATFORM_PILLARS = [
       'Every new account requires independent approval from Admin 1, Admin 2, and Admin 3 before activation.',
   },
   {
-    title: 'Patient–Doctor & Nurse Relationships',
+    title: 'Patient–Doctor Relationships',
     phase: 'Phase 3',
     description:
-      'Patients request approved doctors, doctors accept or reject connections, and each patient may be assigned one nurse.',
+      'Patients request approved doctors, and doctors accept with an appointment or reject the request.',
   },
   {
     title: 'Protected Medical Records',
@@ -25,7 +25,7 @@ const PLATFORM_PILLARS = [
     title: 'Radiation Safety Tracking',
     phase: 'Phase 5',
     description:
-      'Dynamic exposure calculations for hospital staff (12-month window) and astronauts (career total) with demonstration GREEN, AMBER, and RED status.',
+      'Dynamic exposure calculations for hospital staff (12-month window) with demonstration GREEN, AMBER, and RED status.',
   },
   {
     title: 'Certificate Consistency Check',

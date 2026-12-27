@@ -5,7 +5,7 @@ export function AddRadiationReadingPlaceholder() {
     <Card title="Record Radiation Reading" subtitle="Safety Officer dose logging">
       <PlaceholderSection
         title="Dose Reading Entry"
-        description="Log a positive radiation exposure reading (mSv), reading date, and optional safety notes for registered hospital staff or astronauts."
+        description="Log a positive radiation exposure reading (mSv), reading date, and optional safety notes for registered hospital staff."
       />
     </Card>
   );

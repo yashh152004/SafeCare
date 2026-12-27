@@ -30,9 +30,7 @@ class RoleAuthorizationIntegrationTest {
             UserRole.ADMIN, "/api/admin/dashboard",
             UserRole.PATIENT, "/api/patient/dashboard",
             UserRole.DOCTOR, "/api/doctor/dashboard",
-            UserRole.NURSE, "/api/nurse/dashboard",
-            UserRole.SAFETY_OFFICER, "/api/safety-officer/dashboard",
-            UserRole.ASTRONAUT, "/api/astronaut/dashboard"
+            UserRole.SAFETY_OFFICER, "/api/safety-officer/dashboard"
     );
 
     @Autowired
@@ -106,25 +104,17 @@ class RoleAuthorizationIntegrationTest {
     @Test
     void crossRoleAccessExplicitlyDeniedWith403() throws Exception {
         User patient = saveUser("patient1@example.com", UserRole.PATIENT, AccountStatus.ACTIVE);
-        User nurse = saveUser("nurse1@example.com", UserRole.NURSE, AccountStatus.ACTIVE);
         User doctor = saveUser("doctor1@example.com", UserRole.DOCTOR, AccountStatus.ACTIVE);
         User safetyOfficer = saveUser("safety1@example.com", UserRole.SAFETY_OFFICER, AccountStatus.ACTIVE);
-        User astronaut = saveUser("astro1@example.com", UserRole.ASTRONAUT, AccountStatus.ACTIVE);
 
         // Patient -> Admin
         mockMvc.perform(get("/api/admin/dashboard").cookie(authCookieFor(patient)))
                 .andExpect(status().isForbidden());
-        // Nurse -> Doctor
-        mockMvc.perform(get("/api/doctor/dashboard").cookie(authCookieFor(nurse)))
-                .andExpect(status().isForbidden());
         // Doctor -> Patient-only
         mockMvc.perform(get("/api/patient/dashboard").cookie(authCookieFor(doctor)))
                 .andExpect(status().isForbidden());
-        // Safety Officer -> Astronaut
-        mockMvc.perform(get("/api/astronaut/dashboard").cookie(authCookieFor(safetyOfficer)))
-                .andExpect(status().isForbidden());
-        // Astronaut -> Safety Officer
-        mockMvc.perform(get("/api/safety-officer/dashboard").cookie(authCookieFor(astronaut)))
+        // Safety Officer -> Doctor
+        mockMvc.perform(get("/api/doctor/dashboard").cookie(authCookieFor(safetyOfficer)))
                 .andExpect(status().isForbidden());
     }
 

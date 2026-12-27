@@ -171,7 +171,7 @@ class AuthLoginAndJwtIntegrationTest {
 
     @Test
     void invalidAndExpiredTokensAreRejectedWithUnauthorized() throws Exception {
-        User activeUser = createUser("jwt.user@example.com", "JwtPass@2026", UserRole.ASTRONAUT, AccountStatus.ACTIVE);
+        User activeUser = createUser("jwt.user@example.com", "JwtPass@2026", UserRole.SAFETY_OFFICER, AccountStatus.ACTIVE);
 
         // Tampered / invalid token
         mockMvc.perform(get("/api/auth/me")

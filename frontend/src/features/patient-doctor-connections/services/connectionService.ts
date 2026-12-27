@@ -1,37 +1,51 @@
-import type { PatientDoctorConnection, User } from '@/types';
-import type {
-  ConnectionDecisionPayload,
-  DoctorSearchQuery,
-  NurseAssignmentPayload,
-} from '../types';
+import { apiClient } from '@/services/api';
+import type { PatientDoctorConnection } from '@/types';
+import type { DoctorCard } from '../types/connection.types';
+
+const withToken = { withXSRFToken: true };
+
+async function change(id: string, action: string, body: object): Promise<PatientDoctorConnection> {
+  const response = await apiClient.patch<PatientDoctorConnection>(
+    `/connections/${id}/${action}`,
+    body,
+    withToken
+  );
+  return response.data;
+}
 
 /**
- * Phase 3 Service Placeholder — Patient–Doctor Connections & Nurse Assignment.
- * TODO(Phase 3): Connect to Spring Boot /connections endpoints using '@/services/api'.
+ * All patient-doctor connection requests to the server.
+ * appointmentAt is Indian time, such as 2027-01-05T10:30.
  */
 export const connectionService = {
-  async searchApprovedDoctors(_params?: DoctorSearchQuery): Promise<User[]> {
-    // TODO(Phase 3): GET /connections/doctors
-    throw new Error('Doctor search API is not implemented in Phase 1 foundation.');
+  async searchDoctors(query: string): Promise<DoctorCard[]> {
+    const response = await apiClient.get<DoctorCard[]>('/connections/doctors', {
+      params: { query },
+    });
+    return response.data;
   },
 
-  async createConnectionRequest(_doctorId: string): Promise<PatientDoctorConnection> {
-    // TODO(Phase 3): POST /connections/requests
-    throw new Error('Connection request API is not implemented in Phase 1 foundation.');
+  async sendRequest(doctorId: string): Promise<PatientDoctorConnection> {
+    const response = await apiClient.post<PatientDoctorConnection>(
+      '/connections/requests',
+      { doctorId },
+      withToken
+    );
+    return response.data;
   },
 
   async getMyConnections(): Promise<PatientDoctorConnection[]> {
-    // TODO(Phase 3): GET /connections/me
-    throw new Error('Connections list API is not implemented in Phase 1 foundation.');
+    const response = await apiClient.get<PatientDoctorConnection[]>('/connections/me');
+    return response.data;
   },
 
-  async respondToRequest(_payload: ConnectionDecisionPayload): Promise<void> {
-    // TODO(Phase 3): PATCH /connections/{id}/decision
-    throw new Error('Connection decision API is not implemented in Phase 1 foundation.');
-  },
+  accept: (id: string, appointmentAt: string) =>
+    change(id, 'decision', { decision: 'ACCEPTED', appointmentAt }),
 
-  async assignNurse(_payload: NurseAssignmentPayload): Promise<void> {
-    // TODO(Phase 3): PUT /connections/{id}/nurse (one nurse per patient per doctor relationship)
-    throw new Error('Nurse assignment API is not implemented in Phase 1 foundation.');
-  },
+  reject: (id: string) => change(id, 'decision', { decision: 'REJECTED' }),
+
+  changeAppointment: (id: string, appointmentAt: string) =>
+    change(id, 'appointment', { appointmentAt }),
+
+  end: (id: string, reason: string) => change(id, 'end', { reason }),
 };

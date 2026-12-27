@@ -10,9 +10,7 @@ export type UserRole =
   | 'ADMIN'
   | 'PATIENT'
   | 'DOCTOR'
-  | 'NURSE'
-  | 'SAFETY_OFFICER'
-  | 'ASTRONAUT';
+  | 'SAFETY_OFFICER';
 
 /** Roles allowed to register via the public registration workflow (ADMIN excluded). */
 export type PublicRegistrableRole = Exclude<UserRole, 'ADMIN'>;
@@ -31,7 +29,7 @@ export type ApprovalStatus =
 
 export type ApprovalRequestType = 'REGISTRATION' | 'RESTRICTED_ACCESS';
 
-export type ConnectionStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED';
+export type ConnectionStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'ENDED';
 
 export type RecordClassification = 'NORMAL' | 'RESTRICTED';
 
@@ -72,13 +70,20 @@ export interface ApprovalRequest {
   createdAt: string;
 }
 
+/** One patient-doctor connection. Dates are ISO text; null means not set. */
 export interface PatientDoctorConnection {
   id: string;
-  patientId: string;
-  doctorId: string;
-  assignedNurseId?: string | null;
   status: ConnectionStatus;
-  createdAt: string;
+  patientName: string;
+  doctorName: string;
+  doctorSpecialisation: string | null;
+  doctorOrganisation: string | null;
+  requestedAt: string;
+  decidedAt: string | null;
+  appointmentAt: string | null;
+  endedBy: 'PATIENT' | 'DOCTOR' | null;
+  endReason: string | null;
+  endedAt: string | null;
 }
 
 export interface MedicalRecord {
@@ -106,7 +111,7 @@ export interface RadiationSummary {
   personId: string;
   personName?: string;
   role: UserRole;
-  measurementPeriod: 'LAST_12_MONTHS' | 'CAREER';
+  measurementPeriod: 'LAST_12_MONTHS';
   totalMsv: number;
   status: RadiationStatus;
   statusMessage?: string;

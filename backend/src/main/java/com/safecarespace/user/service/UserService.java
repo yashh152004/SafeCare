@@ -62,14 +62,7 @@ public class UserService {
             if (request.getOrganisation() != null && !request.getOrganisation().isBlank()) {
                 user.setOrganisation(request.getOrganisation().trim());
             }
-        } else if (role == UserRole.NURSE) {
-            if (request.getQualification() != null && !request.getQualification().isBlank()) {
-                user.setQualification(request.getQualification().trim());
-            }
-            if (request.getOrganisation() != null && !request.getOrganisation().isBlank()) {
-                user.setOrganisation(request.getOrganisation().trim());
-            }
-        } else if (role == UserRole.SAFETY_OFFICER || role == UserRole.ASTRONAUT) {
+        } else if (role == UserRole.SAFETY_OFFICER) {
             if (request.getOrganisation() != null && !request.getOrganisation().isBlank()) {
                 user.setOrganisation(request.getOrganisation().trim());
             }

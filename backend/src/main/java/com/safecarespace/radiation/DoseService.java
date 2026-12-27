@@ -12,6 +12,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +20,7 @@ import org.springframework.stereotype.Service;
 public class DoseService {
     /** Only these people are tracked. */
     private static final Set<UserRole> TRACKED =
-            Set.of(UserRole.DOCTOR, UserRole.NURSE, UserRole.SAFETY_OFFICER, UserRole.ASTRONAUT);
+            Set.of(UserRole.DOCTOR, UserRole.SAFETY_OFFICER);
     private static final ZoneId ZONE = ZoneId.of("Asia/Kolkata");
 
     private final DoseReadingRepository readings;
@@ -34,7 +35,7 @@ public class DoseService {
         User person = users.findById(input.personId())
                 .filter(this::isTracked)
                 .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PERSON",
-                        "Choose an approved staff member or astronaut."));
+                        "Choose an approved staff member."));
         if (input.readingDate().isAfter(LocalDate.now(ZONE))) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_INPUT",
                     "The reading date cannot be in the future.");
@@ -45,7 +46,8 @@ public class DoseService {
     }
 
     public List<Summary> summaryOfEveryone() {
-        return users.findAll().stream()
+        return Stream.of(UserRole.DOCTOR, UserRole.SAFETY_OFFICER)
+                .flatMap(role -> users.findByRole(role).stream())
                 .filter(this::isTracked)
                 .map(this::summaryFor)
                 .toList();
@@ -69,8 +71,7 @@ public class DoseService {
 
     /** The total and colour are worked out every time, never saved. */
     public Summary summaryFor(User person) {
-        boolean astronaut = person.getRole() == UserRole.ASTRONAUT;
-        LocalDate start = ExposureRules.startDate(astronaut, LocalDate.now(ZONE));
+        LocalDate start = ExposureRules.startDate(LocalDate.now(ZONE));
         List<Reading> counted = readings.findByPersonIdOrderByReadingDateDesc(person.getId()).stream()
                 .filter(r -> !r.getReadingDate().isBefore(start))
                 .map(r -> toReading(r, person.getFullName()))
@@ -78,10 +79,10 @@ public class DoseService {
         BigDecimal total = counted.stream()
                 .map(Reading::amountMsv)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        String colour = ExposureRules.colour(astronaut, total);
+        String colour = ExposureRules.colour(total);
         return new Summary(String.valueOf(person.getId()), person.getFullName(), person.getRole().name(),
-                astronaut ? "CAREER" : "LAST_12_MONTHS", total, colour,
-                ExposureRules.message(astronaut, colour), counted);
+                "LAST_12_MONTHS", total, colour,
+                ExposureRules.message(colour), counted);
     }
 
     private boolean isTracked(User u) {

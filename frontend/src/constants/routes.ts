@@ -40,14 +40,6 @@ export const ROUTES = {
     PROFILE: '/doctor/profile',
   },
 
-  NURSE: {
-    ROOT: '/nurse',
-    DASHBOARD: '/nurse/dashboard',
-    ASSIGNED_PATIENTS: '/nurse/assigned-patients',
-    RECORDS: '/nurse/records',
-    PROFILE: '/nurse/profile',
-  },
-
   SAFETY_OFFICER: {
     ROOT: '/safety-officer',
     DASHBOARD: '/safety-officer/dashboard',
@@ -55,29 +47,18 @@ export const ROUTES = {
     EXPOSURE_SUMMARY: '/safety-officer/exposure-summary',
     PROFILE: '/safety-officer/profile',
   },
-
-  ASTRONAUT: {
-    ROOT: '/astronaut',
-    DASHBOARD: '/astronaut/dashboard',
-    MY_RADIATION: '/astronaut/my-radiation',
-    PROFILE: '/astronaut/profile',
-  },
 } as const;
 
 export const ROLE_HOME_ROUTE: Record<UserRole, string> = {
   ADMIN: ROUTES.ADMIN.DASHBOARD,
   PATIENT: ROUTES.PATIENT.DASHBOARD,
   DOCTOR: ROUTES.DOCTOR.DASHBOARD,
-  NURSE: ROUTES.NURSE.DASHBOARD,
   SAFETY_OFFICER: ROUTES.SAFETY_OFFICER.DASHBOARD,
-  ASTRONAUT: ROUTES.ASTRONAUT.DASHBOARD,
 };
 
 export const ROLE_PROFILE_ROUTE: Record<UserRole, string> = {
   ADMIN: ROUTES.ADMIN.PROFILE,
   PATIENT: ROUTES.PATIENT.PROFILE,
   DOCTOR: ROUTES.DOCTOR.PROFILE,
-  NURSE: ROUTES.NURSE.PROFILE,
   SAFETY_OFFICER: ROUTES.SAFETY_OFFICER.PROFILE,
-  ASTRONAUT: ROUTES.ASTRONAUT.PROFILE,
 };

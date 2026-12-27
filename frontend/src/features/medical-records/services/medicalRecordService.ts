@@ -6,7 +6,7 @@ import type { CreateMedicalRecordPayload, RestrictedAccessRequestPayload } from 
  *
  * SECURITY RULE:
  * The backend must verify patient ownership, doctor-patient relationships,
- * nurse restriction rules (nurses NEVER access RESTRICTED records), and
+ * and
  * restricted access expiry on EVERY request.
  */
 export const medicalRecordService = {
