@@ -20,11 +20,30 @@ export function registerSessionExpiredHandler(listener: SessionExpiredListener |
 }
 
 const PUBLIC_AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/logout', '/auth/me'];
+const MUTATING_METHODS = new Set(['post', 'put', 'patch', 'delete']);
+
+let cachedCsrfToken: string | null = null;
+
+function readCookie(name: string): string | null {
+  if (typeof document === 'undefined' || !document.cookie) {
+    return null;
+  }
+  const encodedName = `${encodeURIComponent(name)}=`;
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(encodedName)) {
+      return decodeURIComponent(trimmed.substring(encodedName.length));
+    }
+  }
+  return null;
+}
 
 export const apiClient = axios.create({
   baseURL: apiBaseUrl,
   timeout: 15000,
   withCredentials: true,
+  withXSRFToken: true,
   xsrfCookieName: 'XSRF-TOKEN',
   xsrfHeaderName: 'X-XSRF-TOKEN',
   headers: {
@@ -32,14 +51,37 @@ export const apiClient = axios.create({
   },
 });
 
+apiClient.interceptors.request.use((config) => {
+  const method = (config.method ?? 'get').toLowerCase();
+  if (MUTATING_METHODS.has(method)) {
+    const token = readCookie('XSRF-TOKEN') || cachedCsrfToken;
+    if (token) {
+      config.headers.set('X-XSRF-TOKEN', token);
+    }
+  }
+  return config;
+});
+
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const headerToken = response.headers?.['x-xsrf-token'];
+    if (typeof headerToken === 'string' && headerToken.trim()) {
+      cachedCsrfToken = headerToken.trim();
+    }
+    return response;
+  },
   (error: unknown) => {
-    if (axios.isAxiosError(error) && error.response?.status === 401) {
-      const requestUrl = error.config?.url ?? '';
-      const isPublicAuthCall = PUBLIC_AUTH_PATHS.some((path) => requestUrl.includes(path));
-      if (!isPublicAuthCall && sessionExpiredListener) {
-        sessionExpiredListener();
+    if (axios.isAxiosError(error)) {
+      const headerToken = error.response?.headers?.['x-xsrf-token'];
+      if (typeof headerToken === 'string' && headerToken.trim()) {
+        cachedCsrfToken = headerToken.trim();
+      }
+      if (error.response?.status === 401) {
+        const requestUrl = error.config?.url ?? '';
+        const isPublicAuthCall = PUBLIC_AUTH_PATHS.some((path) => requestUrl.includes(path));
+        if (!isPublicAuthCall && sessionExpiredListener) {
+          sessionExpiredListener();
+        }
       }
     }
     return Promise.reject(error);

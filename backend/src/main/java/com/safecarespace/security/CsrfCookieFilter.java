@@ -23,7 +23,10 @@ public class CsrfCookieFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         CsrfToken csrfToken = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
         if (csrfToken != null) {
-            csrfToken.getToken();
+            String tokenValue = csrfToken.getToken();
+            if (tokenValue != null && !tokenValue.isBlank()) {
+                response.setHeader("X-XSRF-TOKEN", tokenValue);
+            }
         }
         filterChain.doFilter(request, response);
     }

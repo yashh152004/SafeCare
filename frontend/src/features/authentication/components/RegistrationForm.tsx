@@ -864,7 +864,13 @@ export function RegistrationForm({ onDraftChange }: RegistrationFormProps) {
       </div>
 
       <Button type="submit" variant="primary" size="lg" fullWidth disabled={isSubmitting}>
-        {isSubmitting ? 'Sending for approval...' : 'Send for approval'}
+        {isSubmitting
+          ? role === 'DOCTOR'
+            ? 'Sending for 3-admin approval...'
+            : 'Creating account...'
+          : role === 'DOCTOR'
+            ? 'Send for 3-admin approval'
+            : 'Create account'}
       </Button>
     </form>
   );
