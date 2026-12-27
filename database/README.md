@@ -19,6 +19,7 @@ Phase 1A defines the `users` table with `UUID` primary keys:
 | `approval_votes` | Phase 2 | Stores individual administrator votes (one vote per admin per request, rejection reason, timestamp). |
 | `connections` | Phase 3 | Stores patient–doctor request status, appointment date and time, and who ended the connection and why. |
 | `medical_records` | Phase 4 | Stores patient medical records. `restricted` is `false` for normal records and `true` for restricted ones. |
+| `medical_record_files` | Phase 4 | PDF, JPG and PNG files attached to a record, up to 5 MB each. |
 | `dose_readings` | Phase 5 | Stores individual radiation exposure readings (`amount_msv > 0`, `reading_date`, optional `note`). Totals and colour status are computed dynamically by the backend. |
 | `audit_log` | Phase 6 | Append-only activity and security event log. The database blocks edits and deletes. |
 

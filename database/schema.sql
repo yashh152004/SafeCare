@@ -69,6 +69,20 @@ CREATE TABLE medical_records (
 );
 CREATE INDEX medical_records_patient ON medical_records (patient_id);
 
+-- PDF, JPG and PNG files attached to a record, up to 5 MB each
+CREATE TABLE medical_record_files (
+    id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    record_id    UUID NOT NULL REFERENCES medical_records(id),
+    file_name    VARCHAR(200) NOT NULL,
+    content_type VARCHAR(40)  NOT NULL
+        CHECK (content_type IN ('application/pdf','image/jpeg','image/png')),
+    size_bytes   INTEGER NOT NULL,
+    content      BYTEA NOT NULL,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK (size_bytes = octet_length(content) AND size_bytes BETWEEN 1 AND 5242880)
+);
+CREATE INDEX medical_record_files_record ON medical_record_files (record_id);
+
 -- One table for both kinds of request:
 --   REGISTRATION       a new doctor account
 --   RESTRICTED_ACCESS  a doctor asking to open a restricted record

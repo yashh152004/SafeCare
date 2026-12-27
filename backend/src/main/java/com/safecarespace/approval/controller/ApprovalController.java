@@ -1,5 +1,6 @@
 package com.safecarespace.approval.controller;
 
+import com.safecarespace.approval.dto.AccessRequestResponse;
 import com.safecarespace.approval.dto.ApprovalRequestResponse;
 import com.safecarespace.approval.dto.ApprovalVoteRequest;
 import com.safecarespace.approval.service.ApprovalService;
@@ -46,6 +47,13 @@ public class ApprovalController {
     public ResponseEntity<List<ApprovalRequestResponse>> getApprovalHistory() {
         return ResponseEntity.ok(
                 approvalService.getApprovalHistory(currentUserProvider.getCurrentUserId())
+        );
+    }
+
+    @GetMapping("/access-requests")
+    public ResponseEntity<List<AccessRequestResponse>> getAccessRequests() {
+        return ResponseEntity.ok(
+                approvalService.getAccessRequests(currentUserProvider.getCurrentUserId())
         );
     }
 

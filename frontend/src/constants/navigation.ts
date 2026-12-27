@@ -35,6 +35,14 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     phaseTag: 'Phase 2',
   },
   {
+    id: 'admin-access-requests',
+    label: 'Access Requests',
+    path: ROUTES.ADMIN.ACCESS_REQUESTS,
+    icon: 'records',
+    roles: ['ADMIN'],
+    phaseTag: 'Phase 4',
+  },
+  {
     id: 'admin-approval-history',
     label: 'Approval History',
     path: ROUTES.ADMIN.APPROVAL_HISTORY,

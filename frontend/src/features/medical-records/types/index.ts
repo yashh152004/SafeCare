@@ -1,20 +1,15 @@
-import type { MedicalRecord, RecordClassification } from '@/types';
-
-/**
- * Phase 4 feature-local types for Medical Records and Restricted Access.
- * Shared MedicalRecord and RecordClassification definitions live in '@/types'.
- */
-export interface CreateMedicalRecordPayload {
-  patientId: string;
+/** What the doctor types when adding or changing a record. */
+export interface RecordInput {
   title: string;
-  summary: string;
-  classification: RecordClassification;
+  details: string;
+  restricted: boolean;
 }
 
-export interface RestrictedAccessRequestPayload {
-  medicalRecordId: string;
-  reason: string;
-  requestedDurationMinutes: number;
+export interface NewRecordInput extends RecordInput {
+  patientId: string;
 }
 
-export type MedicalRecordListItem = MedicalRecord;
+export interface PatientOption {
+  id: string;
+  fullName: string;
+}

@@ -1,3 +1,4 @@
+export { AccessRequestsPage } from './pages/AccessRequestsPage';
 export { PendingRequestsPage } from './pages/PendingRequestsPage';
 export { ApprovalHistoryPage } from './pages/ApprovalHistoryPage';
 export { ApprovalRulesPlaceholder } from './components/ApprovalRulesPlaceholder';

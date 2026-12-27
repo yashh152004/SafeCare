@@ -17,6 +17,7 @@ export const ROUTES = {
     DASHBOARD: '/admin/dashboard',
     USERS: '/admin/users',
     APPROVALS: '/admin/approvals',
+    ACCESS_REQUESTS: '/admin/access-requests',
     APPROVAL_HISTORY: '/admin/approval-history',
     CERTIFICATES: '/admin/certificates',
     ACTIVITY_HISTORY: '/admin/activity-history',

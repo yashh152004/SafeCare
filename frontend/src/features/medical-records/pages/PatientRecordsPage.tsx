@@ -1,23 +1,14 @@
-import { Card, PageHeader } from '@/components/common';
-import { DataTablePlaceholder } from '@/components/tables';
-import { RecordDetailsPlaceholder } from '../components/MedicalRecordPlaceholders';
+import { PageHeader } from '@/components/common';
+import { RecordsPanel } from '../components/RecordsPanel';
 
 export function PatientRecordsPage() {
   return (
     <div className="sc-stack">
       <PageHeader
         title="My Medical Records"
-        subtitle="View personal medical records recorded by your authorised doctors."
+        subtitle="Read the records and files your doctors have added."
       />
-
-      <Card title="Personal Medical Records">
-        <DataTablePlaceholder
-          columns={['Record Title', 'Authoring Doctor', 'Classification', 'Created At', 'Actions']}
-          emptyMessage="No medical records are available on your account yet."
-        />
-      </Card>
-
-      <RecordDetailsPlaceholder />
+      <RecordsPanel viewer="PATIENT" />
     </div>
   );
 }
