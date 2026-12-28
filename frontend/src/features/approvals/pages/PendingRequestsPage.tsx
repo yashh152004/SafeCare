@@ -6,8 +6,8 @@ export function PendingRequestsPage() {
   return (
     <div className="sc-stack">
       <PageHeader
-        title="Pending Doctor Approvals"
-        subtitle="Review newly registered doctors. All three administrators must approve before a doctor can log in."
+        title="Pending Staff Approvals"
+        subtitle="Review new doctors and safety officers. All three administrators must approve before they can log in."
       />
       <PendingApprovalsPanel />
       <ApprovalRulesPlaceholder />

@@ -72,7 +72,7 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
   const handleConfirmReject = async () => {
     if (!rejectTarget) return;
     if (!rejectReason.trim()) {
-      setRejectError('Please provide a reason for rejecting this doctor.');
+      setRejectError('Please provide a reason for rejecting this applicant.');
       return;
     }
 
@@ -86,7 +86,7 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
         decision: 'REJECTED',
         reason: rejectReason.trim(),
       });
-      setFeedback(`${rejectTarget.applicantName}'s doctor application has been rejected.`);
+      setFeedback(`${rejectTarget.applicantName}'s application has been rejected.`);
       setRejectTarget(null);
       setRejectReason('');
       await loadPending();
@@ -103,8 +103,8 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
       {error && <Alert variant="danger">{error}</Alert>}
 
       <Card
-        title="Pending Doctor Approvals"
-        subtitle="All 3 independent administrators must approve before a doctor account becomes active."
+        title="Pending Staff Approvals"
+        subtitle="All 3 independent administrators must approve before a doctor or safety officer account becomes active."
         headerAction={
           <Button variant="secondary" size="sm" onClick={loadPending} disabled={loading}>
             Refresh
@@ -112,18 +112,18 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
         }
       >
         {loading ? (
-          <LoadingSpinner label="Loading pending doctor registrations..." />
+          <LoadingSpinner label="Loading pending registrations..." />
         ) : requests.length === 0 ? (
           <EmptyState
-            title="No pending doctor applications"
-            description="When a new doctor registers on SafeCare Space, their application will appear here for all three administrators to review."
+            title="No pending applications"
+            description="When a new doctor or safety officer registers on SafeCare Space, their application will appear here for all three administrators to review."
           />
         ) : (
           <div className="sc-table-wrapper">
             <table className="sc-table">
               <thead>
                 <tr>
-                  <th>Doctor</th>
+                  <th>Applicant</th>
                   <th>Licence &amp; Credentials</th>
                   <th>Hospital / Clinic</th>
                   <th>Certificate</th>
@@ -136,6 +136,9 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
                   <tr key={req.id}>
                     <td>
                       <div style={{ fontWeight: 600 }}>{req.applicantName}</div>
+                      <Badge variant="info">
+                        {req.applicantRole === 'SAFETY_OFFICER' ? 'Safety Officer' : 'Doctor'}
+                      </Badge>
                       <div className="sc-field__hint">{req.applicantEmail}</div>
                       <div className="sc-field__hint">{req.applicantPhone}</div>
                     </td>
@@ -209,7 +212,7 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
 
       <Modal
         isOpen={Boolean(rejectTarget)}
-        title={`Reject ${rejectTarget?.applicantName ?? 'Doctor'}`}
+        title={`Reject ${rejectTarget?.applicantName ?? 'applicant'}`}
         onClose={() => {
           setRejectTarget(null);
           setRejectReason('');

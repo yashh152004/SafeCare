@@ -91,9 +91,10 @@ public class AuthService {
         user.setPhone(request.getPhone().trim());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setRole(role);
-        // Doctor accounts ALWAYS require approval from all 3 independent administrators before activation.
-        // Non-doctor public roles (Patient, Safety Officer) activate immediately.
-        AccountStatus initialStatus = (role == UserRole.DOCTOR)
+        // Doctor and Safety Officer accounts need approval from all 3 administrators.
+        // Patient accounts activate immediately.
+        boolean needsApproval = role == UserRole.DOCTOR || role == UserRole.SAFETY_OFFICER;
+        AccountStatus initialStatus = needsApproval
                 ? AccountStatus.PENDING_APPROVAL
                 : AccountStatus.ACTIVE;
         user.setAccountStatus(initialStatus);
@@ -102,10 +103,10 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
-        if (role == UserRole.DOCTOR) {
+        if (needsApproval) {
             approvalService.createDoctorRegistrationRequest(savedUser);
             return new RegisterResponse(
-                    "Registration successful. Your doctor account requires approval from all three administrators before you can log in.",
+                    "Registration successful. Your account requires approval from all three administrators before you can log in.",
                     AccountStatus.PENDING_APPROVAL
             );
         }
