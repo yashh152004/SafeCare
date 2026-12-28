@@ -5,9 +5,7 @@ import { ROUTES } from '@/constants';
 import {
   AdminDashboardPage,
   AdminUsersPlaceholderPage,
-  AstronautDashboardPage,
   DoctorDashboardPage,
-  NurseDashboardPage,
   PatientDashboardPage,
   SafetyOfficerDashboardPage,
 } from '@/dashboards';
@@ -17,18 +15,15 @@ import { LoginPage, PendingApprovalPage, RegistrationPage } from '@/features/aut
 import { CertificateReviewPage } from '@/features/certificate-verification';
 import {
   DoctorRecordsPage,
-  NurseRecordsPage,
   PatientRecordsPage,
 } from '@/features/medical-records';
 import {
-  AssignedPatientsPage,
   ConnectionRequestsPage,
   DoctorSearchPage,
   PatientManagementPage,
 } from '@/features/patient-doctor-connections';
 import {
   ExposureSummaryPage,
-  PersonalRadiationHistoryPage,
   SafetyOfficerRadiationPage,
 } from '@/features/radiation-safety';
 import { AuthLayout, DashboardLayout, PublicLayout } from '@/layouts';
@@ -83,29 +78,12 @@ export const ROLE_ROUTE_GROUPS: RoleRouteGroup[] = [
     ],
   },
   {
-    role: 'NURSE',
-    routes: [
-      { path: ROUTES.NURSE.DASHBOARD, element: <NurseDashboardPage /> },
-      { path: ROUTES.NURSE.ASSIGNED_PATIENTS, element: <AssignedPatientsPage /> },
-      { path: ROUTES.NURSE.RECORDS, element: <NurseRecordsPage /> },
-      { path: ROUTES.NURSE.PROFILE, element: <ProfilePage /> },
-    ],
-  },
-  {
     role: 'SAFETY_OFFICER',
     routes: [
       { path: ROUTES.SAFETY_OFFICER.DASHBOARD, element: <SafetyOfficerDashboardPage /> },
       { path: ROUTES.SAFETY_OFFICER.RADIATION, element: <SafetyOfficerRadiationPage /> },
       { path: ROUTES.SAFETY_OFFICER.EXPOSURE_SUMMARY, element: <ExposureSummaryPage /> },
       { path: ROUTES.SAFETY_OFFICER.PROFILE, element: <ProfilePage /> },
-    ],
-  },
-  {
-    role: 'ASTRONAUT',
-    routes: [
-      { path: ROUTES.ASTRONAUT.DASHBOARD, element: <AstronautDashboardPage /> },
-      { path: ROUTES.ASTRONAUT.MY_RADIATION, element: <PersonalRadiationHistoryPage /> },
-      { path: ROUTES.ASTRONAUT.PROFILE, element: <ProfilePage /> },
     ],
   },
 ];

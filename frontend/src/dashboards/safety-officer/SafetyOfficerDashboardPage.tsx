@@ -1,82 +1,28 @@
-import { Card, PageHeader, PlaceholderSection, Tabs, type TabItem } from '@/components/common';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Badge, Button, Card, PageHeader } from '@/components/common';
 import { Alert } from '@/components/feedback';
-import { DataTablePlaceholder } from '@/components/tables';
-import { RADIATION_DEMO_THRESHOLDS, ROLE_METADATA } from '@/constants';
+import { ROLE_METADATA, ROUTES } from '@/constants';
+import { radiationService, type RadiationSummaryItem } from '@/features/radiation-safety';
+import { extractApiError } from '@/services/api';
 import { DashboardProfileSummary } from '../components/DashboardProfileSummary';
 
+const COLOURS = [
+  { status: 'RED', badge: 'danger', label: 'Not cleared' },
+  { status: 'AMBER', badge: 'warning', label: 'Close to the limit' },
+  { status: 'GREEN', badge: 'success', label: 'Within the limit' },
+] as const;
+
 export function SafetyOfficerDashboardPage() {
-  const tabs: TabItem[] = [
-    {
-      id: 'overview',
-      label: 'Overview',
-      content: (
-        <div className="sc-stack">
-          <DashboardProfileSummary />
-          <Alert variant="warning" title="Reference Exposure Thresholds">
-            Hospital Staff ({RADIATION_DEMO_THRESHOLDS.HOSPITAL_STAFF.periodLabel}): Amber{' '}
-            {RADIATION_DEMO_THRESHOLDS.HOSPITAL_STAFF.amberMsv} mSv, Red{' '}
-            {RADIATION_DEMO_THRESHOLDS.HOSPITAL_STAFF.redMsv} mSv. Astronauts (
-            {RADIATION_DEMO_THRESHOLDS.ASTRONAUT.periodLabel}): Amber{' '}
-            {RADIATION_DEMO_THRESHOLDS.ASTRONAUT.amberMsv} mSv, Red{' '}
-            {RADIATION_DEMO_THRESHOLDS.ASTRONAUT.redMsv} mSv. Reference monitoring values only.
-          </Alert>
-          <div className="sc-grid-2">
-            <Card title="Radiation Readings" subtitle="Occupational dose logging">
-              <PlaceholderSection
-                title="No readings logged yet"
-                description="Use the Radiation Readings tab to log and review personnel exposure entries."
-              />
-            </Card>
-            <Card title="Exposure Summary" subtitle="Cumulative exposure monitoring">
-              <PlaceholderSection
-                title="No summaries available"
-                description="Review cumulative exposure totals and safety colour indicators under Exposure Summary."
-              />
-            </Card>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'readings',
-      label: 'Radiation Readings',
-      content: (
-        <div className="sc-stack">
-          <Card title="Record Radiation Reading">
-            <PlaceholderSection
-              title="Dose Reading Entry"
-              description="Select a hospital staff member or astronaut and log a validated positive exposure reading (mSv) with optional notes."
-            />
-          </Card>
-          <Card title="Recent Radiation Readings">
-            <DataTablePlaceholder
-              columns={['Person', 'Role', 'Amount (mSv)', 'Reading Date', 'Note']}
-              emptyMessage="No radiation readings have been recorded yet."
-            />
-          </Card>
-        </div>
-      ),
-    },
-    {
-      id: 'summary',
-      label: 'Exposure Summary',
-      content: (
-        <Card title="Personnel Cumulative Exposure">
-          <DataTablePlaceholder
-            columns={[
-              'Person',
-              'Role',
-              'Measurement Period',
-              'Cumulative Total (mSv)',
-              'Status',
-              'Notice',
-            ]}
-            emptyMessage="No cumulative exposure summaries available yet."
-          />
-        </Card>
-      ),
-    },
-  ];
+  const [people, setPeople] = useState<RadiationSummaryItem[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    radiationService
+      .getExposureSummary()
+      .then(setPeople)
+      .catch((err) => setError(extractApiError(err).message));
+  }, []);
 
   return (
     <div className="sc-stack">
@@ -84,7 +30,28 @@ export function SafetyOfficerDashboardPage() {
         title="Safety Officer Dashboard"
         subtitle={ROLE_METADATA.SAFETY_OFFICER.description}
       />
-      <Tabs items={tabs} defaultTabId="overview" ariaLabel="Safety Officer workspace sections" />
+
+      <DashboardProfileSummary />
+
+      {error && <Alert variant="danger">{error}</Alert>}
+
+      <div className="sc-grid-3">
+        {COLOURS.map(({ status, badge, label }) => (
+          <Card key={status} title={label}>
+            <Badge variant={badge}>{status}</Badge>
+            <h2>{people.filter((p) => p.status === status).length}</h2>
+          </Card>
+        ))}
+      </div>
+
+      <div className="sc-row">
+        <Link to={ROUTES.SAFETY_OFFICER.RADIATION}>
+          <Button>Add a reading</Button>
+        </Link>
+        <Link to={ROUTES.SAFETY_OFFICER.EXPOSURE_SUMMARY}>
+          <Button variant="secondary">View exposure summary</Button>
+        </Link>
+      </div>
     </div>
   );
 }

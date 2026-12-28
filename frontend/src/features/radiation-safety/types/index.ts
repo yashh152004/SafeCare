@@ -12,4 +12,6 @@ export interface CreateRadiationReadingPayload {
 }
 
 export type RadiationSummaryItem = RadiationSummary;
-export type RadiationReadingItem = RadiationReading;
+
+/** A reading plus the person's name, as the server sends it. */
+export type RadiationReadingItem = RadiationReading & { personName: string };

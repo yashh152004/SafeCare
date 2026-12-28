@@ -20,7 +20,7 @@ export interface SidebarProps {
 }
 
 /**
- * Single reusable sidebar for all six authenticated roles.
+ * Single reusable sidebar for all four authenticated roles.
  * Navigation items are strictly generated from the central role navigation config.
  */
 export function Sidebar({

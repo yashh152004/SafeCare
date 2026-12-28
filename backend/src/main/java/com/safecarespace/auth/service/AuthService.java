@@ -1,5 +1,6 @@
 package com.safecarespace.auth.service;
 
+import com.safecarespace.approval.service.ApprovalService;
 import com.safecarespace.auth.dto.LoginRequest;
 import com.safecarespace.auth.dto.LoginResponse;
 import com.safecarespace.auth.dto.RegisterRequest;
@@ -14,7 +15,6 @@ import com.safecarespace.user.entity.User;
 import com.safecarespace.user.mapper.UserMapper;
 import com.safecarespace.user.repository.UserRepository;
 import io.jsonwebtoken.JwtException;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -35,7 +35,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final TokenRevocationService tokenRevocationService;
     private final CertificateStorageService certificateStorageService;
-    private final boolean devAutoActivate;
+    private final ApprovalService approvalService;
 
     public AuthService(
             UserRepository userRepository,
@@ -44,7 +44,7 @@ public class AuthService {
             JwtService jwtService,
             TokenRevocationService tokenRevocationService,
             CertificateStorageService certificateStorageService,
-            @Value("${app.auth.dev-auto-activate:false}") boolean devAutoActivate
+            ApprovalService approvalService
     ) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
@@ -52,7 +52,7 @@ public class AuthService {
         this.jwtService = jwtService;
         this.tokenRevocationService = tokenRevocationService;
         this.certificateStorageService = certificateStorageService;
-        this.devAutoActivate = devAutoActivate;
+        this.approvalService = approvalService;
     }
 
     @Transactional
@@ -91,22 +91,29 @@ public class AuthService {
         user.setPhone(request.getPhone().trim());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setRole(role);
-        // Security invariant: in default/production/test profiles, every newly registered account
-        // starts as PENDING_APPROVAL. Only the explicit local 'dev' profile enables devAutoActivate.
-        AccountStatus initialStatus = devAutoActivate
-                ? AccountStatus.ACTIVE
-                : AccountStatus.PENDING_APPROVAL;
+        // Doctor accounts ALWAYS require approval from all 3 independent administrators before activation.
+        // Non-doctor public roles (Patient, Safety Officer) activate immediately.
+        AccountStatus initialStatus = (role == UserRole.DOCTOR)
+                ? AccountStatus.PENDING_APPROVAL
+                : AccountStatus.ACTIVE;
         user.setAccountStatus(initialStatus);
 
         applyRoleSpecificFields(user, role, request, certificateReference);
 
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
 
-        String message = initialStatus == AccountStatus.ACTIVE
-                ? "Registration successful. You can now sign in with your email and password."
-                : "Registration successful. Your account is awaiting administrator approval.";
+        if (role == UserRole.DOCTOR) {
+            approvalService.createDoctorRegistrationRequest(savedUser);
+            return new RegisterResponse(
+                    "Registration successful. Your doctor account requires approval from all three administrators before you can log in.",
+                    AccountStatus.PENDING_APPROVAL
+            );
+        }
 
-        return new RegisterResponse(message, initialStatus);
+        return new RegisterResponse(
+                "Registration successful. You can now sign in with your email and password.",
+                AccountStatus.ACTIVE
+        );
     }
 
     @Transactional(readOnly = true)
@@ -226,25 +233,11 @@ public class AuthService {
                     errors.put("certificate", "Medical certificate image (JPG, JPEG, or PNG) is required.");
                 }
             }
-            case NURSE -> {
-                requireBlankCheck(request.getRegistrationNumber(), "registrationNumber",
-                        "Nursing registration number is required.", errors);
-                requireBlankCheck(request.getQualification(), "qualification",
-                        "Qualification is required for nurses.", errors);
-                requireBlankCheck(request.getOrganisation(), "organisation",
-                        "Hospital or clinic name is required for nurses.", errors);
-            }
             case SAFETY_OFFICER -> {
                 requireBlankCheck(request.getRegistrationNumber(), "registrationNumber",
                         "Employee identification number is required.", errors);
                 requireBlankCheck(request.getOrganisation(), "organisation",
                         "Organisation is required for safety officers.", errors);
-            }
-            case ASTRONAUT -> {
-                requireBlankCheck(request.getRegistrationNumber(), "registrationNumber",
-                        "Employee or agency identification number is required.", errors);
-                requireBlankCheck(request.getOrganisation(), "organisation",
-                        "Organisation or space agency is required for astronauts.", errors);
             }
             case ADMIN -> errors.put("role", "Administrator registration is not permitted publicly.");
         }
@@ -277,12 +270,7 @@ public class AuthService {
                 user.setOrganisation(trimOrNull(request.getOrganisation()));
                 user.setCertificateReference(certificateReference);
             }
-            case NURSE -> {
-                user.setRegistrationNumber(trimOrNull(request.getRegistrationNumber()));
-                user.setQualification(trimOrNull(request.getQualification()));
-                user.setOrganisation(trimOrNull(request.getOrganisation()));
-            }
-            case SAFETY_OFFICER, ASTRONAUT -> {
+            case SAFETY_OFFICER -> {
                 user.setRegistrationNumber(trimOrNull(request.getRegistrationNumber()));
                 user.setOrganisation(trimOrNull(request.getOrganisation()));
             }

@@ -1,20 +1,14 @@
-import { Card, PageHeader } from '@/components/common';
-import { DataTablePlaceholder } from '@/components/tables';
+import { PageHeader } from '@/components/common';
+import { DoctorSearchPanel } from '../components/DoctorSearchPanel';
 
 export function DoctorSearchPage() {
   return (
     <div className="sc-stack">
       <PageHeader
         title="Find Doctors"
-        subtitle="Browse approved physicians and submit patient–doctor connection requests."
+        subtitle="Search approved doctors and send them a connection request."
       />
-
-      <Card title="Approved Doctors Directory">
-        <DataTablePlaceholder
-          columns={['Doctor Name', 'Licence Reference', 'Specialisation', 'Action']}
-          emptyMessage="No approved doctors are listed yet."
-        />
-      </Card>
+      <DoctorSearchPanel />
     </div>
   );
 }

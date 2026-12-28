@@ -9,7 +9,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/common';
 import { Alert } from '@/components/feedback';
-import { FormField, Input, Select } from '@/components/forms';
+import { FormField, Input, Select, SpecialisationField } from '@/components/forms';
 import { ROUTES } from '@/constants';
 import { extractApiError } from '@/services/api';
 import type { PublicRegistrableRole } from '@/types';
@@ -27,17 +27,13 @@ const MAX_CERTIFICATE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ROLE_OPTIONS: Array<{ value: PublicRegistrableRole; label: string }> = [
   { value: 'PATIENT', label: 'Patient' },
   { value: 'DOCTOR', label: 'Doctor' },
-  { value: 'NURSE', label: 'Nurse' },
   { value: 'SAFETY_OFFICER', label: 'Safety Officer' },
-  { value: 'ASTRONAUT', label: 'Astronaut' },
 ];
 
 const ROLE_SECTION_TITLES: Record<PublicRegistrableRole, string> = {
   PATIENT: 'Patient details',
   DOCTOR: 'Doctor details',
-  NURSE: 'Nurse details',
   SAFETY_OFFICER: 'Safety Officer details',
-  ASTRONAUT: 'Astronaut details',
 };
 
 const GENDER_OPTIONS = [
@@ -127,10 +123,7 @@ export function RegistrationForm({ onDraftChange }: RegistrationFormProps) {
             qualification.trim() &&
             organisation.trim()
         );
-      case 'NURSE':
-        return Boolean(registrationNumber.trim() && qualification.trim() && organisation.trim());
       case 'SAFETY_OFFICER':
-      case 'ASTRONAUT':
         return Boolean(registrationNumber.trim() && organisation.trim());
     }
   })();
@@ -309,22 +302,9 @@ export function RegistrationForm({ onDraftChange }: RegistrationFormProps) {
       if (!certificate) errors.certificate = 'Medical certificate (JPG or PNG) is required.';
     }
 
-    if (role === 'NURSE') {
-      if (!registrationNumber.trim())
-        errors.registrationNumber = 'Nursing registration number is required.';
-      if (!qualification.trim()) errors.qualification = 'Qualification is required.';
-      if (!organisation.trim()) errors.organisation = 'Hospital or clinic name is required.';
-    }
-
     if (role === 'SAFETY_OFFICER') {
       if (!registrationNumber.trim()) errors.registrationNumber = 'Employee ID is required.';
       if (!organisation.trim()) errors.organisation = 'Organisation is required.';
-    }
-
-    if (role === 'ASTRONAUT') {
-      if (!registrationNumber.trim())
-        errors.registrationNumber = 'Employee or agency ID is required.';
-      if (!organisation.trim()) errors.organisation = 'Organisation or space agency is required.';
     }
 
     setFieldErrors(errors);
@@ -352,7 +332,7 @@ export function RegistrationForm({ onDraftChange }: RegistrationFormProps) {
         gender: role === 'PATIENT' ? gender : undefined,
         registrationNumber: role !== 'PATIENT' ? registrationNumber : undefined,
         specialisation: role === 'DOCTOR' ? specialisation : undefined,
-        qualification: role === 'DOCTOR' || role === 'NURSE' ? qualification : undefined,
+        qualification: role === 'DOCTOR' ? qualification : undefined,
         organisation: role !== 'PATIENT' ? organisation : undefined,
         certificate: role === 'DOCTOR' ? certificate : null,
       });
@@ -579,24 +559,17 @@ export function RegistrationForm({ onDraftChange }: RegistrationFormProps) {
                 />
               </FormField>
 
-              <FormField
+              <SpecialisationField
                 id="reg-doc-specialisation"
-                label="Specialisation"
                 required
+                value={specialisation}
+                onChange={(value) => {
+                  setSpecialisation(value);
+                  clearFieldError('specialisation');
+                }}
                 error={fieldErrors.specialisation}
-              >
-                <Input
-                  id="reg-doc-specialisation"
-                  type="text"
-                  value={specialisation}
-                  onChange={(e) => {
-                    setSpecialisation(e.target.value);
-                    clearFieldError('specialisation');
-                  }}
-                  placeholder="Cardiology"
-                  disabled={isSubmitting}
-                />
-              </FormField>
+                disabled={isSubmitting}
+              />
             </div>
 
             <div className="sc-form-grid-2">
@@ -715,69 +688,6 @@ export function RegistrationForm({ onDraftChange }: RegistrationFormProps) {
           </div>
         )}
 
-        {role === 'NURSE' && (
-          <div className="sc-stack-sm">
-            <div className="sc-form-grid-2">
-              <FormField
-                id="reg-nurse-number"
-                label="Nursing registration number"
-                required
-                error={fieldErrors.registrationNumber}
-              >
-                <Input
-                  id="reg-nurse-number"
-                  type="text"
-                  value={registrationNumber}
-                  onChange={(e) => {
-                    setRegistrationNumber(e.target.value);
-                    clearFieldError('registrationNumber');
-                  }}
-                  placeholder="RN-2041"
-                  disabled={isSubmitting}
-                />
-              </FormField>
-
-              <FormField
-                id="reg-nurse-qualification"
-                label="Qualification"
-                required
-                error={fieldErrors.qualification}
-              >
-                <Input
-                  id="reg-nurse-qualification"
-                  type="text"
-                  value={qualification}
-                  onChange={(e) => {
-                    setQualification(e.target.value);
-                    clearFieldError('qualification');
-                  }}
-                  placeholder="BSc Nursing"
-                  disabled={isSubmitting}
-                />
-              </FormField>
-            </div>
-
-            <FormField
-              id="reg-nurse-org"
-              label="Hospital or clinic"
-              required
-              error={fieldErrors.organisation}
-            >
-              <Input
-                id="reg-nurse-org"
-                type="text"
-                value={organisation}
-                onChange={(e) => {
-                  setOrganisation(e.target.value);
-                  clearFieldError('organisation');
-                }}
-                placeholder="City General Hospital"
-                disabled={isSubmitting}
-              />
-            </FormField>
-          </div>
-        )}
-
         {role === 'SAFETY_OFFICER' && (
           <div className="sc-form-grid-2">
             <FormField
@@ -819,52 +729,16 @@ export function RegistrationForm({ onDraftChange }: RegistrationFormProps) {
             </FormField>
           </div>
         )}
-
-        {role === 'ASTRONAUT' && (
-          <div className="sc-form-grid-2">
-            <FormField
-              id="reg-astro-id"
-              label="Employee or agency ID"
-              required
-              error={fieldErrors.registrationNumber}
-            >
-              <Input
-                id="reg-astro-id"
-                type="text"
-                value={registrationNumber}
-                onChange={(e) => {
-                  setRegistrationNumber(e.target.value);
-                  clearFieldError('registrationNumber');
-                }}
-                placeholder="AST-0042"
-                disabled={isSubmitting}
-              />
-            </FormField>
-
-            <FormField
-              id="reg-astro-org"
-              label="Organisation or space agency"
-              required
-              error={fieldErrors.organisation}
-            >
-              <Input
-                id="reg-astro-org"
-                type="text"
-                value={organisation}
-                onChange={(e) => {
-                  setOrganisation(e.target.value);
-                  clearFieldError('organisation');
-                }}
-                placeholder="Space agency or programme"
-                disabled={isSubmitting}
-              />
-            </FormField>
-          </div>
-        )}
       </div>
 
       <Button type="submit" variant="primary" size="lg" fullWidth disabled={isSubmitting}>
-        {isSubmitting ? 'Sending for approval...' : 'Send for approval'}
+        {isSubmitting
+          ? role === 'DOCTOR'
+            ? 'Sending for 3-admin approval...'
+            : 'Creating account...'
+          : role === 'DOCTOR'
+            ? 'Send for 3-admin approval'
+            : 'Create account'}
       </Button>
     </form>
   );

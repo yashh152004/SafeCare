@@ -1,27 +1,31 @@
-import type { RadiationReading, RadiationSummary } from '@/types';
-import type { CreateRadiationReadingPayload } from '../types';
+import { apiClient } from '@/services/api';
+import type {
+  CreateRadiationReadingPayload,
+  RadiationReadingItem,
+  RadiationSummaryItem,
+} from '../types';
 
-/**
- * Phase 5 Service Placeholder — Radiation Exposure Tracking.
- *
- * Agreed Endpoints:
- * - POST /doses          (Safety Officer only, amountMsv > 0)
- * - GET  /doses/summary  (Safety Officer only, dynamic cumulative totals + GREEN/AMBER/RED)
- * - GET  /doses/me       (Authenticated user, personal readings + dynamic total + status)
- */
+/** All radiation requests to the server. */
 export const radiationService = {
-  async addReading(_payload: CreateRadiationReadingPayload): Promise<RadiationReading> {
-    // TODO(Phase 5): POST /doses via apiClient
-    throw new Error('Radiation reading creation API is not implemented in Phase 1 foundation.');
+  async addReading(payload: CreateRadiationReadingPayload): Promise<RadiationReadingItem> {
+    const response = await apiClient.post<RadiationReadingItem>('/doses', payload, {
+      withXSRFToken: true,
+    });
+    return response.data;
   },
 
-  async getExposureSummary(): Promise<RadiationSummary[]> {
-    // TODO(Phase 5): GET /doses/summary via apiClient
-    throw new Error('Radiation exposure summary API is not implemented in Phase 1 foundation.');
+  async getExposureSummary(): Promise<RadiationSummaryItem[]> {
+    const response = await apiClient.get<RadiationSummaryItem[]>('/doses/summary');
+    return response.data;
   },
 
-  async getPersonalRadiationHistory(): Promise<RadiationSummary> {
-    // TODO(Phase 5): GET /doses/me via apiClient
-    throw new Error('Personal radiation history API is not implemented in Phase 1 foundation.');
+  async getRecentReadings(): Promise<RadiationReadingItem[]> {
+    const response = await apiClient.get<RadiationReadingItem[]>('/doses/recent');
+    return response.data;
+  },
+
+  async getPersonalRadiationHistory(): Promise<RadiationSummaryItem> {
+    const response = await apiClient.get<RadiationSummaryItem>('/doses/me');
+    return response.data;
   },
 };

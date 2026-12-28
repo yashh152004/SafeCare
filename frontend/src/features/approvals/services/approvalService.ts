@@ -1,24 +1,36 @@
-import type { ApprovalRequest } from '@/types';
-import type { ApprovalFilterParams, ApprovalVotePayload } from '../types';
+import { apiClient } from '@/services/api';
+import type { ApprovalVotePayload, DoctorApprovalRequest } from '../types';
 
 /**
- * Phase 2 Service Placeholder — Three-Level Admin Approval.
- * TODO(Phase 2): Implement API calls via '@/services/api' against /approvals endpoints.
+ * Three-Admin Doctor Approval Service.
+ * All endpoints are strictly protected by ADMIN role on the Spring Boot backend.
  */
 export const approvalService = {
-  async getPendingRequests(_filters?: ApprovalFilterParams): Promise<ApprovalRequest[]> {
-    // TODO(Phase 2): GET /approvals/pending
-    throw new Error('Approvals API is not implemented in Phase 1 foundation.');
+  async getPendingRequests(): Promise<DoctorApprovalRequest[]> {
+    const { data } = await apiClient.get<DoctorApprovalRequest[]>('/admin/approvals/pending');
+    return data;
   },
 
-  async getApprovalHistory(_filters?: ApprovalFilterParams): Promise<ApprovalRequest[]> {
-    // TODO(Phase 2): GET /approvals/history
-    throw new Error('Approval history API is not implemented in Phase 1 foundation.');
+  async getApprovalHistory(): Promise<DoctorApprovalRequest[]> {
+    const { data } = await apiClient.get<DoctorApprovalRequest[]>('/admin/approvals/history');
+    return data;
   },
 
-  async submitVote(_payload: ApprovalVotePayload): Promise<void> {
-    // TODO(Phase 2): POST /approvals/{id}/vote (backend enforces 1 vote per admin,
-    // no self-voting, and mandatory reason on rejection)
-    throw new Error('Approval vote API is not implemented in Phase 1 foundation.');
+  async submitVote(payload: ApprovalVotePayload): Promise<DoctorApprovalRequest> {
+    const { data } = await apiClient.post<DoctorApprovalRequest>(
+      `/admin/approvals/${payload.requestId}/vote`,
+      {
+        decision: payload.decision,
+        reason: payload.reason?.trim() || undefined,
+      }
+    );
+    return data;
+  },
+
+  async fetchCertificateBlobUrl(requestId: string): Promise<string> {
+    const { data } = await apiClient.get<Blob>(`/admin/approvals/${requestId}/certificate`, {
+      responseType: 'blob',
+    });
+    return URL.createObjectURL(data);
   },
 };

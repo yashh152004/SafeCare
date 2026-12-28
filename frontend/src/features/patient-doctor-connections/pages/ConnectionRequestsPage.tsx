@@ -1,20 +1,14 @@
-import { Card, PageHeader } from '@/components/common';
-import { DataTablePlaceholder } from '@/components/tables';
+import { PageHeader } from '@/components/common';
+import { MyConnectionsPanel } from '../components/MyConnectionsPanel';
 
 export function ConnectionRequestsPage() {
   return (
     <div className="sc-stack">
       <PageHeader
         title="My Connections"
-        subtitle="Track outgoing connection requests and view your active doctors."
+        subtitle="See your doctors, your requests and your appointments."
       />
-
-      <Card title="Connection Requests & Active Doctors">
-        <DataTablePlaceholder
-          columns={['Doctor', 'Assigned Nurse', 'Connection Status', 'Requested At']}
-          emptyMessage="You have no active doctor connections or pending requests yet."
-        />
-      </Card>
+      <MyConnectionsPanel />
     </div>
   );
 }

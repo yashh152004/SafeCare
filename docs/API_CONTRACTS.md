@@ -10,7 +10,7 @@ All frontend modules communicate with the Spring Boot backend through the shared
 
 | Method | Path | Permitted Role(s) | Responsibility |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | Public | Register a new non-admin user (`PATIENT`, `DOCTOR`, `NURSE`, `SAFETY_OFFICER`, `ASTRONAUT`) via `multipart/form-data` (or JSON for non-doctors). Validates common & role-specific fields, stores doctor JPG/JPEG/PNG certificates privately, hashes password with BCrypt, and sets `account_status = PENDING_APPROVAL`. Returns `201 Created` without starting a session. |
+| `POST` | `/api/auth/register` | Public | Register a new non-admin user (`PATIENT`, `DOCTOR`, `SAFETY_OFFICER`) via `multipart/form-data` (or JSON for non-doctors). Validates common & role-specific fields, stores doctor JPG/JPEG/PNG certificates privately, hashes password with BCrypt, and sets `account_status = PENDING_APPROVAL`. Returns `201 Created` without starting a session. |
 | `POST` | `/api/auth/login` | Public | Verify email & BCrypt password (`401` generic error on mismatch), check `account_status` (`403` for `PENDING_APPROVAL`, `REJECTED`, `SUSPENDED`), issue signed HS256 JWT in `HttpOnly` cookie (`SAFECARE_AUTH`) + `XSRF-TOKEN` cookie, and return safe `UserProfileResponse`. |
 | `POST` | `/api/auth/logout` | Public / Authenticated | Revoke the active JWT `jti` immediately and clear the `SAFECARE_AUTH` cookie. |
 | `GET` | `/api/auth/me` | Authenticated | Return current server-verified safe user profile (`UserProfileResponse`, never returns `passwordHash` or `certificateReference`). |
@@ -34,11 +34,12 @@ All frontend modules communicate with the Spring Boot backend through the shared
 
 | Method | Path | Permitted Role(s) | Responsibility |
 |---|---|---|---|
-| `GET` | `/connections/doctors` | `PATIENT` | Search approved (`ACTIVE`) doctors. |
-| `POST` | `/connections/requests` | `PATIENT` | Submit a patient–doctor connection request. |
-| `GET` | `/connections/me` | `PATIENT`, `DOCTOR`, `NURSE` | List connections relevant to the authenticated user (connected doctors for patient, patients/requests for doctor, assigned patients for nurse). |
-| `PATCH` | `/connections/{connectionId}/decision` | `DOCTOR` | Accept or reject an incoming patient connection request while keeping existing relationships intact. |
-| `PUT` | `/connections/{connectionId}/nurse` | `DOCTOR` | Assign one approved nurse to a connected patient. |
+| `GET` | `/connections/doctors?query=` | `PATIENT` | Search approved (`ACTIVE`) doctors by name or specialisation. No email or phone is returned. |
+| `POST` | `/connections/requests` | `PATIENT` | Send a connection request to a doctor. |
+| `GET` | `/connections/me` | `PATIENT`, `DOCTOR` | List the signed-in user's own connections. |
+| `PATCH` | `/connections/{id}/decision` | `DOCTOR` | Accept with a future `appointmentAt` (Indian time), or reject. |
+| `PATCH` | `/connections/{id}/appointment` | `DOCTOR` | Change the appointment of an accepted patient. |
+| `PATCH` | `/connections/{id}/end` | `PATIENT`, `DOCTOR` | End a connection with a reason. This cancels the appointment. |
 
 ---
 
@@ -46,8 +47,8 @@ All frontend modules communicate with the Spring Boot backend through the shared
 
 | Method | Path | Permitted Role(s) | Responsibility |
 |---|---|---|---|
-| `GET` | `/medical-records` | `PATIENT`, `DOCTOR`, `NURSE` | List authorised records (own records for patient, authorised patient records for doctor, `NORMAL` records of assigned patients only for nurse). |
-| `GET` | `/medical-records/{recordId}` | `PATIENT`, `DOCTOR`, `NURSE` | Open a single record. Backend checks ownership/relationship, blocks nurses from `RESTRICTED` records, verifies `expires_at` on every restricted open, and logs record view to `audit_log`. |
+| `GET` | `/medical-records` | `PATIENT`, `DOCTOR` | List authorised records (own records for patient, authorised patient records for doctor). |
+| `GET` | `/medical-records/{recordId}` | `PATIENT`, `DOCTOR` | Open a single record. Backend checks ownership/relationship, verifies `expires_at` on every restricted open, and logs record view to `audit_log`. |
 | `POST` | `/medical-records` | `DOCTOR` | Add a `NORMAL` or `RESTRICTED` medical record for an authorised connected patient. |
 | `POST` | `/medical-records/{recordId}/access-requests` | `DOCTOR` | Request temporary, time-limited access to a restricted medical record (routed into the approval workflow). |
 
@@ -58,7 +59,7 @@ All frontend modules communicate with the Spring Boot backend through the shared
 | Method | Path | Permitted Role(s) | Responsibility |
 |---|---|---|---|
 | `POST` | `/doses` | `SAFETY_OFFICER` | Save a validated radiation reading (`amount_msv > 0`, `reading_date`, optional `note`) to `dose_readings` and log the entry. |
-| `GET` | `/doses/summary` | `SAFETY_OFFICER` | Dynamically calculate and return cumulative exposure totals and demonstration `GREEN` / `AMBER` / `RED` status for all tracked hospital staff (last 12 months: `20/30 mSv`) and astronauts (career: `400/600 mSv`). |
+| `GET` | `/doses/summary` | `SAFETY_OFFICER` | Dynamically calculate and return cumulative exposure totals and demonstration `GREEN` / `AMBER` / `RED` status for all tracked hospital staff (last 12 months: `20/30 mSv`). |
 | `GET` | `/doses/me` | Authenticated | Dynamically calculate and return the authenticated user's own readings, cumulative total, and colour status. Never exposes other users' readings. |
 
 ---

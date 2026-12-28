@@ -1,5 +1,5 @@
 /**
- * Phase 3: Patient-doctor connection requests and nurse assignment management.
- * TODO(Phase 3): Implement doctor search, connection requests, approvals, and single-nurse assignment per patient.
+ * Patient-doctor connections: doctor search, requests, accept or reject,
+ * appointment date and time, and ending a connection.
  */
 package com.safecarespace.connection;

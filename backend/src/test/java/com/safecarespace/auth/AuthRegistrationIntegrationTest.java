@@ -60,15 +60,15 @@ class AuthRegistrationIntegrationTest {
                         .param("gender", "Female"))
                 .andExpect(status().isCreated())
                 .andExpect(cookie().doesNotExist("SAFECARE_AUTH"))
-                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"))
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.message").value(
-                        "Registration successful. Your account is awaiting administrator approval."
+                        "Registration successful. You can now sign in with your email and password."
                 ));
 
         User saved = userRepository.findByEmailIgnoreCase("asha.patient@example.com").orElseThrow();
         assertThat(saved.getId()).isNotNull();
         assertThat(saved.getRole()).isEqualTo(UserRole.PATIENT);
-        assertThat(saved.getAccountStatus()).isEqualTo(AccountStatus.PENDING_APPROVAL);
+        assertThat(saved.getAccountStatus()).isEqualTo(AccountStatus.ACTIVE);
         assertThat(saved.getPasswordHash()).isNotEqualTo("SafeCare@2026");
         assertThat(saved.getPasswordHash()).startsWith("$2");
         assertThat(passwordEncoder.matches("SafeCare@2026", saved.getPasswordHash())).isTrue();
@@ -105,25 +105,7 @@ class AuthRegistrationIntegrationTest {
     }
 
     @Test
-    void validNurseSafetyOfficerAndAstronautRegistrationsSucceed() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "fullName": "Meera Sen",
-                                  "email": "meera.nurse@example.com",
-                                  "phone": "+91 9000011111",
-                                  "password": "NursePass@2026",
-                                  "confirmPassword": "NursePass@2026",
-                                  "role": "NURSE",
-                                  "registrationNumber": "RN-1002",
-                                  "qualification": "BSc Nursing",
-                                  "organisation": "City General Hospital"
-                                }
-                                """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
-
+    void validSafetyOfficerRegistrationSucceeds() throws Exception {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -139,24 +121,29 @@ class AuthRegistrationIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
+    }
 
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "fullName": "Kiran Mehta",
-                                  "email": "kiran.astro@example.com",
-                                  "phone": "+91 9000033333",
-                                  "password": "AstroPass@2026",
-                                  "confirmPassword": "AstroPass@2026",
-                                  "role": "ASTRONAUT",
-                                  "registrationNumber": "AST-009",
-                                  "organisation": "Orbital Research Programme"
-                                }
-                                """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
+    @Test
+    void removedRolesCannotRegister() throws Exception {
+        for (String role : new String[]{"NURSE", "ASTRONAUT"}) {
+            mockMvc.perform(post("/api/auth/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "fullName": "Removed Role",
+                                      "email": "removed.role@example.com",
+                                      "phone": "+91 9000011111",
+                                      "password": "SafeCare@2026",
+                                      "confirmPassword": "SafeCare@2026",
+                                      "role": "%s",
+                                      "registrationNumber": "X-1",
+                                      "organisation": "Demo Hospital"
+                                    }
+                                    """.formatted(role)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_ROLE"));
+        }
     }
 
     @Test
