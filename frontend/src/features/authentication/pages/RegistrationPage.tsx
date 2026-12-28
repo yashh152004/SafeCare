@@ -59,8 +59,8 @@ export function RegistrationPage() {
       <div className="sc-auth-heading">
         <h1 className="sc-auth-heading__title">Create your account</h1>
         <p className="sc-auth-heading__subtitle">
-          {draft.role === 'DOCTOR'
-            ? 'Doctor accounts are reviewed and approved independently by all three administrators before login.'
+          {draft.role !== 'PATIENT'
+            ? 'Doctor and Safety Officer accounts are reviewed and approved independently by all three administrators before login.'
             : 'Register your account to access your SafeCare Space role portal immediately.'}
         </p>
       </div>
@@ -162,13 +162,13 @@ export function RegistrationPage() {
 
           <div className="sc-approval-strip">
             <div className="sc-approval-strip__title">What happens next</div>
-            {draft.role === 'DOCTOR' ? (
+            {draft.role !== 'PATIENT' ? (
               <ol className="sc-steps-list">
                 <li className="sc-steps-list__item">
                   <span className="sc-steps-list__num">1</span>
                   <div>
                     <div className="sc-steps-list__title">You send your details</div>
-                    <p className="sc-steps-list__desc">Your doctor account starts as PENDING.</p>
+                    <p className="sc-steps-list__desc">Your account starts as PENDING.</p>
                   </div>
                 </li>
                 <li className="sc-steps-list__item">

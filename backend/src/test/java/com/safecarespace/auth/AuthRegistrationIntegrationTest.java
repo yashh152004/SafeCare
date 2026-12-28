@@ -121,7 +121,7 @@ class AuthRegistrationIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("ACTIVE"));
+                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
     }
 
     @Test

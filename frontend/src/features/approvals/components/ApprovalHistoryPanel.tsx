@@ -34,7 +34,7 @@ export function ApprovalHistoryPanel() {
 
       <Card
         title="Approval History"
-        subtitle="Completed three-admin doctor approval and rejection decisions."
+        subtitle="Completed three-admin staff approval and rejection decisions."
         headerAction={
           <Button variant="secondary" size="sm" onClick={loadHistory} disabled={loading}>
             Refresh
@@ -46,14 +46,14 @@ export function ApprovalHistoryPanel() {
         ) : history.length === 0 ? (
           <EmptyState
             title="No completed decisions yet"
-            description="Approved and rejected doctor registrations will appear here with administrator votes and reasons."
+            description="Approved and rejected staff registrations will appear here with administrator votes and reasons."
           />
         ) : (
           <div className="sc-table-wrapper">
             <table className="sc-table">
               <thead>
                 <tr>
-                  <th>Doctor</th>
+                  <th>Applicant</th>
                   <th>Licence</th>
                   <th>Certificate</th>
                   <th>Final Status</th>
