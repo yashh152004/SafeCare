@@ -37,6 +37,7 @@ export const ROUTES = {
     DASHBOARD: '/doctor/dashboard',
     PATIENTS: '/doctor/patients',
     RECORDS: '/doctor/records',
+    EXPOSURE: '/doctor/exposure',
     PROFILE: '/doctor/profile',
   },
 
