@@ -15,6 +15,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DoseService {
@@ -25,10 +26,13 @@ public class DoseService {
 
     private final DoseReadingRepository readings;
     private final UserRepository users;
+    private final DoseChangeRepository changes;
 
-    public DoseService(DoseReadingRepository readings, UserRepository users) {
+    public DoseService(DoseReadingRepository readings, UserRepository users,
+                       DoseChangeRepository changes) {
         this.readings = readings;
         this.users = users;
+        this.changes = changes;
     }
 
     public Reading add(NewReading input, UUID officerId) {
@@ -36,13 +40,46 @@ public class DoseService {
                 .filter(this::isTracked)
                 .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PERSON",
                         "Choose an approved staff member."));
-        if (input.readingDate().isAfter(LocalDate.now(ZONE))) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_INPUT",
-                    "The reading date cannot be in the future.");
-        }
+        checkNotInFuture(input.readingDate());
         DoseReading saved = readings.save(new DoseReading(person.getId(), officerId,
                 input.amountMsv(), input.readingDate(), input.note()));
         return toReading(saved, person.getFullName());
+    }
+
+    /** Fixes a wrong reading and writes down the old and new values. */
+    @Transactional
+    public Reading correct(UUID readingId, Correction input, UUID officerId) {
+        DoseReading reading = find(readingId);
+        checkNotInFuture(input.readingDate());
+        String name = nameOf(reading.getPersonId());
+        String before = describe(reading);
+        reading.correct(input.amountMsv(), input.readingDate(), input.note());
+        DoseReading saved = readings.save(reading);
+        changes.save(new DoseChange(officerId, "DOSE_CORRECTED", readingId,
+                name + ": " + before + " changed to " + describe(saved)));
+        return toReading(saved, name);
+    }
+
+    /** Removes a wrong reading, but keeps a note of what it was. */
+    @Transactional
+    public void delete(UUID readingId, UUID officerId) {
+        DoseReading reading = find(readingId);
+        changes.save(new DoseChange(officerId, "DOSE_DELETED", readingId,
+                nameOf(reading.getPersonId()) + ": deleted " + describe(reading)));
+        readings.delete(reading);
+    }
+
+    public List<Reading> all() {
+        return readings.findAllByOrderByReadingDateDescCreatedAtDesc().stream()
+                .map(r -> toReading(r, nameOf(r.getPersonId())))
+                .toList();
+    }
+
+    public List<Change> changeHistory() {
+        return changes.findTop50ByTargetTypeOrderByCreatedAtDesc("DOSE_READING").stream()
+                .map(c -> new Change(String.valueOf(c.getId()), nameOf(c.getUserId()),
+                        c.getAction(), c.getDetails(), c.getCreatedAt()))
+                .toList();
     }
 
     public List<Summary> summaryOfEveryone() {
@@ -55,8 +92,7 @@ public class DoseService {
 
     public List<Reading> recent() {
         return readings.findTop10ByOrderByReadingDateDescCreatedAtDesc().stream()
-                .map(r -> toReading(r, users.findById(r.getPersonId())
-                        .map(User::getFullName).orElse("Unknown")))
+                .map(r -> toReading(r, nameOf(r.getPersonId())))
                 .toList();
     }
 
@@ -85,6 +121,29 @@ public class DoseService {
                 ExposureRules.message(colour), counted);
     }
 
+    private DoseReading find(UUID readingId) {
+        return readings.findById(readingId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND",
+                        "This reading no longer exists."));
+    }
+
+    private void checkNotInFuture(LocalDate date) {
+        if (date.isAfter(LocalDate.now(ZONE))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_INPUT",
+                    "The reading date cannot be in the future.");
+        }
+    }
+
+    private String nameOf(UUID userId) {
+        return users.findById(userId).map(User::getFullName).orElse("Unknown");
+    }
+
+    private static String describe(DoseReading r) {
+        String note = r.getNote() == null || r.getNote().isBlank() ? "" : " (" + r.getNote() + ")";
+        return r.getAmountMsv().stripTrailingZeros().toPlainString() + " mSv on "
+                + r.getReadingDate() + note;
+    }
+
     private boolean isTracked(User u) {
         return TRACKED.contains(u.getRole()) && u.getAccountStatus() == AccountStatus.ACTIVE;
     }
@@ -93,4 +152,4 @@ public class DoseService {
         return new Reading(String.valueOf(r.getId()), String.valueOf(r.getPersonId()), name,
                 r.getAmountMsv(), r.getReadingDate(), r.getNote());
     }
-}
+}

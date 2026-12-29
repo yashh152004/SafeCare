@@ -133,6 +133,14 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     phaseTag: 'Phase 4',
   },
   {
+    id: 'doctor-exposure',
+    label: 'My Exposure',
+    path: ROUTES.DOCTOR.EXPOSURE,
+    icon: 'radiation',
+    roles: ['DOCTOR'],
+    phaseTag: 'Phase 5',
+  },
+  {
     id: 'doctor-profile',
     label: 'Profile',
     path: ROUTES.DOCTOR.PROFILE,

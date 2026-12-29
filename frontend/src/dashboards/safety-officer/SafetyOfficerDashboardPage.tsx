@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Card, PageHeader } from '@/components/common';
+import { Button, Card, PageHeader } from '@/components/common';
 import { Alert } from '@/components/feedback';
 import { ROLE_METADATA, ROUTES } from '@/constants';
-import { radiationService, type RadiationSummaryItem } from '@/features/radiation-safety';
+import {
+  radiationService,
+  StatusBadge,
+  STATUS_ORDER,
+  type RadiationSummaryItem,
+} from '@/features/radiation-safety';
+import type { RadiationStatus } from '@/types';
 import { extractApiError } from '@/services/api';
 import { DashboardProfileSummary } from '../components/DashboardProfileSummary';
-
-const COLOURS = [
-  { status: 'RED', badge: 'danger', label: 'Not cleared' },
-  { status: 'AMBER', badge: 'warning', label: 'Close to the limit' },
-  { status: 'GREEN', badge: 'success', label: 'Within the limit' },
-] as const;
 
 export function SafetyOfficerDashboardPage() {
   const [people, setPeople] = useState<RadiationSummaryItem[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState<RadiationStatus | null>(null);
 
   useEffect(() => {
     radiationService
@@ -36,13 +37,34 @@ export function SafetyOfficerDashboardPage() {
       {error && <Alert variant="danger">{error}</Alert>}
 
       <div className="sc-grid-3">
-        {COLOURS.map(({ status, badge, label }) => (
-          <Card key={status} title={label}>
-            <Badge variant={badge}>{status}</Badge>
+        {STATUS_ORDER.map((status) => (
+          <Card key={status}>
+            <StatusBadge status={status} />
             <h2>{people.filter((p) => p.status === status).length}</h2>
+            <Button variant="secondary" size="sm" onClick={() => setOpen(status)}>
+              Show names
+            </Button>
           </Card>
         ))}
       </div>
+
+      {open && (
+        <Card title={`${open} list`}>
+          {people.some((p) => p.status === open) ? (
+            <ul>
+              {people
+                .filter((p) => p.status === open)
+                .map((p) => (
+                  <li key={p.personId}>
+                    {p.personName}: {p.totalMsv} mSv
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <p>Nobody is in this colour.</p>
+          )}
+        </Card>
+      )}
 
       <div className="sc-row">
         <Link to={ROUTES.SAFETY_OFFICER.RADIATION}>
@@ -54,4 +76,4 @@ export function SafetyOfficerDashboardPage() {
       </div>
     </div>
   );
-}
+}

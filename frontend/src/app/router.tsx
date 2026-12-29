@@ -24,6 +24,7 @@ import {
 } from '@/features/patient-doctor-connections';
 import {
   ExposureSummaryPage,
+  MyExposurePage,
   SafetyOfficerRadiationPage,
 } from '@/features/radiation-safety';
 import { AuthLayout, DashboardLayout, PublicLayout } from '@/layouts';
@@ -74,6 +75,7 @@ export const ROLE_ROUTE_GROUPS: RoleRouteGroup[] = [
       { path: ROUTES.DOCTOR.DASHBOARD, element: <DoctorDashboardPage /> },
       { path: ROUTES.DOCTOR.PATIENTS, element: <PatientManagementPage /> },
       { path: ROUTES.DOCTOR.RECORDS, element: <DoctorRecordsPage /> },
+      { path: ROUTES.DOCTOR.EXPOSURE, element: <MyExposurePage /> },
       { path: ROUTES.DOCTOR.PROFILE, element: <ProfilePage /> },
     ],
   },

@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Badge, Button, Card } from '@/components/common';
+import { Button, Card } from '@/components/common';
 import { Alert } from '@/components/feedback';
 import { FormField, Input, Select } from '@/components/forms';
 import { RADIATION_DEMO_THRESHOLDS, ROLE_METADATA } from '@/constants';
 import { extractApiError } from '@/services/api';
 import { radiationService } from '../services/radiationService';
 import type { RadiationSummaryItem } from '../types';
+import { StatusBadge } from './StatusBadge';
 
 interface Props {
   people: RadiationSummaryItem[];
@@ -25,9 +26,9 @@ function preview(person: RadiationSummaryItem, amount: number, date: string) {
   const counts = date >= dateText(1);
   const total = Number((person.totalMsv + (counts ? amount : 0)).toFixed(3));
 
-  if (total >= limits.redMsv) return { total, colour: 'RED', badge: 'danger' as const };
-  if (total >= limits.amberMsv) return { total, colour: 'AMBER', badge: 'warning' as const };
-  return { total, colour: 'GREEN', badge: 'success' as const };
+  if (total >= limits.redMsv) return { total, colour: 'RED' as const };
+  if (total >= limits.amberMsv) return { total, colour: 'AMBER' as const };
+  return { total, colour: 'GREEN' as const };
 }
 
 export function AddRadiationReadingForm({ people, onSaved }: Props) {
@@ -118,7 +119,7 @@ export function AddRadiationReadingForm({ people, onSaved }: Props) {
         {after && (
           <p>
             After you save: <strong>{after.total} mSv</strong>{' '}
-            <Badge variant={after.badge}>{after.colour}</Badge>
+            <StatusBadge status={after.colour} />
           </p>
         )}
 
@@ -128,4 +129,4 @@ export function AddRadiationReadingForm({ people, onSaved }: Props) {
       </form>
     </Card>
   );
-}
+}

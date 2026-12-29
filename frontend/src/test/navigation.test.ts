@@ -30,6 +30,7 @@ describe('Central Role-Based Navigation Configuration', () => {
       ROUTES.DOCTOR.DASHBOARD,
       ROUTES.DOCTOR.PATIENTS,
       ROUTES.DOCTOR.RECORDS,
+      ROUTES.DOCTOR.EXPOSURE,
       ROUTES.DOCTOR.PROFILE,
     ]);
     expect(doctorPaths.some((p) => p.startsWith('/patient'))).toBe(false);

@@ -45,9 +45,16 @@ public class DoseReading {
         this.note = note;
     }
 
+    /** Used to correct a wrong reading. The person stays the same. */
+    public void correct(BigDecimal amountMsv, LocalDate readingDate, String note) {
+        this.amountMsv = amountMsv;
+        this.readingDate = readingDate;
+        this.note = note;
+    }
+
     public UUID getId() { return id; }
     public UUID getPersonId() { return personId; }
     public BigDecimal getAmountMsv() { return amountMsv; }
     public LocalDate getReadingDate() { return readingDate; }
     public String getNote() { return note; }
-}
+}
