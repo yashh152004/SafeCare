@@ -31,8 +31,6 @@ export type ApprovalRequestType = 'REGISTRATION' | 'RESTRICTED_ACCESS';
 
 export type ConnectionStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'ENDED';
 
-export type RecordClassification = 'NORMAL' | 'RESTRICTED';
-
 export type RadiationStatus = 'GREEN' | 'AMBER' | 'RED';
 
 /**
@@ -86,15 +84,30 @@ export interface PatientDoctorConnection {
   endedAt: string | null;
 }
 
+export interface MedicalRecordFile {
+  id: string;
+  fileName: string;
+  sizeBytes: number;
+}
+
+/**
+ * One medical record. The title is null while a restricted record is not open.
+ * Details and files are filled in only when one record is opened, not in lists.
+ */
 export interface MedicalRecord {
   id: string;
-  patientId: string;
-  createdByDoctorId: string;
-  title: string;
-  summary: string;
-  classification: RecordClassification;
+  patientName: string;
+  doctorName: string;
+  title: string | null;
+  details: string | null;
+  files: MedicalRecordFile[];
+  restricted: boolean;
+  access: 'OPEN' | 'PENDING' | 'LOCKED';
+  accessUntil: string | null;
+  rejectionReason: string | null;
+  canEdit: boolean;
   createdAt: string;
-  updatedAt?: string;
+  updatedAt: string;
 }
 
 export interface RadiationReading {

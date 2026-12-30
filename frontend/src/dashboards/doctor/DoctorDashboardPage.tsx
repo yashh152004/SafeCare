@@ -1,5 +1,6 @@
-import { Card, PageHeader, PlaceholderSection } from '@/components/common';
+import { PageHeader } from '@/components/common';
 import { ROLE_METADATA } from '@/constants';
+import { RecordSummaryCard } from '@/features/medical-records';
 import { ConnectionSummaryCard } from '@/features/patient-doctor-connections';
 import { DashboardProfileSummary } from '../components/DashboardProfileSummary';
 
@@ -10,12 +11,7 @@ export function DoctorDashboardPage() {
       <DashboardProfileSummary />
       <div className="sc-grid-2">
         <ConnectionSummaryCard viewer="DOCTOR" />
-        <Card title="Clinical Records" subtitle="Authorised patient records">
-          <PlaceholderSection
-            title="No recent records"
-            description="Create and view authorised patient records under Medical Records in the menu."
-          />
-        </Card>
+        <RecordSummaryCard />
       </div>
     </div>
   );

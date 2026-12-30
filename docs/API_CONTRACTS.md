@@ -47,10 +47,15 @@ All frontend modules communicate with the Spring Boot backend through the shared
 
 | Method | Path | Permitted Role(s) | Responsibility |
 |---|---|---|---|
-| `GET` | `/medical-records` | `PATIENT`, `DOCTOR` | List authorised records (own records for patient, authorised patient records for doctor). |
-| `GET` | `/medical-records/{recordId}` | `PATIENT`, `DOCTOR` | Open a single record. Backend checks ownership/relationship, verifies `expires_at` on every restricted open, and logs record view to `audit_log`. |
-| `POST` | `/medical-records` | `DOCTOR` | Add a `NORMAL` or `RESTRICTED` medical record for an authorised connected patient. |
-| `POST` | `/medical-records/{recordId}/access-requests` | `DOCTOR` | Request temporary, time-limited access to a restricted medical record (routed into the approval workflow). |
+| `GET` | `/medical-records` | `PATIENT`, `DOCTOR` | List own records (patient) or records of connected patients (doctor). The title of a restricted record is empty until access is open. |
+| `GET` | `/medical-records/patients` | `DOCTOR` | List connected patients for the "add record" form. |
+| `GET` | `/medical-records/{id}` | `PATIENT`, `DOCTOR` | Open one record with its details and file list. Checks the connection and the expiry time every time, and logs the view. |
+| `POST` | `/medical-records` | `DOCTOR` | Add a normal or restricted record for a connected patient. |
+| `PUT` | `/medical-records/{id}` | `DOCTOR` | Change a record. Only its author can. |
+| `POST` | `/medical-records/{id}/files` | `DOCTOR` | Add a PDF, JPG or PNG (5 MB each, 5 per record). Only the author can. |
+| `GET` | `/medical-records/{id}/files/{fileId}` | `PATIENT`, `DOCTOR` | Download a file, with the same checks as opening the record. |
+| `POST` | `/medical-records/{id}/access-requests` | `DOCTOR` | Ask to open a restricted record, with a reason. |
+| `GET` | `/admin/approvals/access-requests` | `ADMIN` | List access requests. Vote with `POST /admin/approvals/{id}/vote`. Three approvals open the record for 24 hours. |
 
 ---
 

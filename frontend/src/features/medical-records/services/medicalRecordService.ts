@@ -1,32 +1,54 @@
-import type { MedicalRecord } from '@/types';
-import type { CreateMedicalRecordPayload, RestrictedAccessRequestPayload } from '../types';
+import { apiClient } from '@/services/api';
+import type { MedicalRecord, MedicalRecordFile } from '@/types';
+import type { NewRecordInput, PatientOption, RecordInput } from '../types';
 
-/**
- * Phase 4 Service Placeholder — Medical Records & Time-Limited Restricted Access.
- *
- * SECURITY RULE:
- * The backend must verify patient ownership, doctor-patient relationships,
- * and
- * restricted access expiry on EVERY request.
- */
+const URL_BASE = '/medical-records';
+const withToken = { withXSRFToken: true };
+
+/** All medical record requests. The server checks access every time a record or file is opened. */
 export const medicalRecordService = {
-  async listRecords(): Promise<MedicalRecord[]> {
-    // TODO(Phase 4): GET /medical-records
-    throw new Error('Medical records API is not implemented in Phase 1 foundation.');
+  async list(): Promise<MedicalRecord[]> {
+    return (await apiClient.get<MedicalRecord[]>(URL_BASE)).data;
   },
 
-  async getRecordById(_recordId: string): Promise<MedicalRecord> {
-    // TODO(Phase 4): GET /medical-records/{id} (backend validates expiry on every open)
-    throw new Error('Medical record detail API is not implemented in Phase 1 foundation.');
+  async open(id: string): Promise<MedicalRecord> {
+    return (await apiClient.get<MedicalRecord>(`${URL_BASE}/${id}`)).data;
   },
 
-  async createRecord(_payload: CreateMedicalRecordPayload): Promise<MedicalRecord> {
-    // TODO(Phase 4): POST /medical-records (Doctor only, authorised patient only)
-    throw new Error('Create medical record API is not implemented in Phase 1 foundation.');
+  async connectedPatients(): Promise<PatientOption[]> {
+    return (await apiClient.get<PatientOption[]>(`${URL_BASE}/patients`)).data;
   },
 
-  async requestRestrictedAccess(_payload: RestrictedAccessRequestPayload): Promise<void> {
-    // TODO(Phase 4): POST /medical-records/{id}/access-requests
-    throw new Error('Restricted access request API is not implemented in Phase 1 foundation.');
+  async create(input: NewRecordInput): Promise<MedicalRecord> {
+    return (await apiClient.post<MedicalRecord>(URL_BASE, input, withToken)).data;
+  },
+
+  async change(id: string, input: RecordInput): Promise<MedicalRecord> {
+    return (await apiClient.put<MedicalRecord>(`${URL_BASE}/${id}`, input, withToken)).data;
+  },
+
+  async addFile(id: string, file: File): Promise<void> {
+    const form = new FormData();
+    form.append('file', file);
+    await apiClient.post(`${URL_BASE}/${id}/files`, form, {
+      ...withToken,
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+
+  async downloadFile(id: string, file: MedicalRecordFile): Promise<void> {
+    const { data } = await apiClient.get<Blob>(`${URL_BASE}/${id}/files/${file.id}`, {
+      responseType: 'blob',
+    });
+    const url = window.URL.createObjectURL(data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.fileName;
+    link.click();
+    window.URL.revokeObjectURL(url);
+  },
+
+  async requestAccess(id: string, reason: string): Promise<void> {
+    await apiClient.post(`${URL_BASE}/${id}/access-requests`, { reason }, withToken);
   },
 };

@@ -1,5 +1,5 @@
 import { apiClient } from '@/services/api';
-import type { ApprovalVotePayload, DoctorApprovalRequest } from '../types';
+import type { AccessRequest, ApprovalVotePayload, DoctorApprovalRequest } from '../types';
 
 /**
  * Three-Admin Doctor Approval Service.
@@ -13,6 +13,12 @@ export const approvalService = {
 
   async getApprovalHistory(): Promise<DoctorApprovalRequest[]> {
     const { data } = await apiClient.get<DoctorApprovalRequest[]>('/admin/approvals/history');
+    return data;
+  },
+
+  /** Doctors asking to open restricted medical records. */
+  async getAccessRequests(): Promise<AccessRequest[]> {
+    const { data } = await apiClient.get<AccessRequest[]>('/admin/approvals/access-requests');
     return data;
   },
 

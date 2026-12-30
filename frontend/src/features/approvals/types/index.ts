@@ -18,6 +18,24 @@ export interface ApprovalVoteRecord {
   decidedAt: string;
 }
 
+/** A doctor's request to open a restricted record. It never contains the record's title or text. */
+export interface AccessRequest {
+  id: string;
+  status: ApprovalStatus;
+  doctorName: string;
+  patientName: string;
+  recordAuthorName: string;
+  recordCreatedAt: string | null;
+  accessReason: string;
+  approvalsCount: number;
+  requiredApprovals: number;
+  approvedBy: string[];
+  currentAdminDecision: ApprovalDecision | null;
+  rejectionReason: string | null;
+  createdAt: string;
+  expiresAt: string | null;
+}
+
 export interface DoctorApprovalRequest {
   id: string;
   requestType: string;

@@ -19,6 +19,9 @@ import java.util.UUID;
 @Table(name = "approval_requests")
 public class ApprovalRequest {
 
+    public static final String REGISTRATION = "REGISTRATION";
+    public static final String RESTRICTED_ACCESS = "RESTRICTED_ACCESS";
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id", nullable = false, updatable = false)
@@ -36,6 +39,16 @@ public class ApprovalRequest {
 
     @Column(name = "rejection_reason", length = 1000)
     private String rejectionReason;
+
+    /** Used only for RESTRICTED_ACCESS, together with the reason and the expiry time. */
+    @Column(name = "medical_record_id", updatable = false)
+    private UUID medicalRecordId;
+
+    @Column(name = "access_reason", updatable = false, length = 1000)
+    private String accessReason;
+
+    @Column(name = "expires_at")
+    private Instant expiresAt;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -107,5 +120,29 @@ public class ApprovalRequest {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public UUID getMedicalRecordId() {
+        return medicalRecordId;
+    }
+
+    public void setMedicalRecordId(UUID medicalRecordId) {
+        this.medicalRecordId = medicalRecordId;
+    }
+
+    public String getAccessReason() {
+        return accessReason;
+    }
+
+    public void setAccessReason(String accessReason) {
+        this.accessReason = accessReason;
+    }
+
+    public Instant getExpiresAt() {
+        return expiresAt;
+    }
+
+    public void setExpiresAt(Instant expiresAt) {
+        this.expiresAt = expiresAt;
     }
 }

@@ -70,7 +70,7 @@ public class GlobalExceptionHandler {
                 .body(ApiErrorResponse.withFieldErrors(
                         HttpStatus.PAYLOAD_TOO_LARGE.value(),
                         "FILE_TOO_LARGE",
-                        "Uploaded certificate exceeds the maximum permitted file size.",
+                        "This file is too large. Choose one that is 5 MB or smaller.",
                         Map.of("certificate", "Certificate file exceeds the maximum allowed size.")
                 ));
     }

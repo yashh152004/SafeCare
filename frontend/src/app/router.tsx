@@ -10,7 +10,7 @@ import {
   SafetyOfficerDashboardPage,
 } from '@/dashboards';
 import { ActivityHistoryPage } from '@/features/activity-history';
-import { ApprovalHistoryPage, PendingRequestsPage } from '@/features/approvals';
+import { AccessRequestsPage, ApprovalHistoryPage, PendingRequestsPage } from '@/features/approvals';
 import { LoginPage, PendingApprovalPage, RegistrationPage } from '@/features/authentication';
 import { CertificateReviewPage } from '@/features/certificate-verification';
 import {
@@ -53,6 +53,7 @@ export const ROLE_ROUTE_GROUPS: RoleRouteGroup[] = [
       { path: ROUTES.ADMIN.DASHBOARD, element: <AdminDashboardPage /> },
       { path: ROUTES.ADMIN.USERS, element: <AdminUsersPlaceholderPage /> },
       { path: ROUTES.ADMIN.APPROVALS, element: <PendingRequestsPage /> },
+      { path: ROUTES.ADMIN.ACCESS_REQUESTS, element: <AccessRequestsPage /> },
       { path: ROUTES.ADMIN.APPROVAL_HISTORY, element: <ApprovalHistoryPage /> },
       { path: ROUTES.ADMIN.CERTIFICATES, element: <CertificateReviewPage /> },
       { path: ROUTES.ADMIN.ACTIVITY_HISTORY, element: <ActivityHistoryPage /> },

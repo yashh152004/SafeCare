@@ -17,6 +17,8 @@ public interface ConnectionRepository extends JpaRepository<Connection, UUID> {
 
     List<Connection> findByDoctorIdOrderByCreatedAtDesc(UUID doctorId);
 
+    Optional<Connection> findByPatientIdAndDoctorIdAndStatus(UUID patientId, UUID doctorId, ConnectionStatus status);
+
     boolean existsByDoctorIdAndAppointmentAtAndIdNot(UUID doctorId, Instant appointmentAt, UUID id);
 
     /** Locks the row, so two people cannot change the same connection at the same moment. */

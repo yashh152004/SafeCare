@@ -1,5 +1,5 @@
 /**
- * Phase 4: Medical records management and time-limited restricted record access.
- * TODO(Phase 4): Enforce patient/doctor relationship checks and verify restricted access expiry on every backend request.
+ * Medical records, their files, and time-limited access to restricted records.
+ * Every request checks the patient, the doctor's connection and the access expiry.
  */
 package com.safecarespace.medicalrecord;
