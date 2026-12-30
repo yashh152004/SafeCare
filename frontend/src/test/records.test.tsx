@@ -120,7 +120,8 @@ describe('Medical records', () => {
     const box = within(screen.getByRole('dialog'));
     await userEvent.click(box.getByRole('button', { name: 'Send request' }));
     expect(post).not.toHaveBeenCalled();
-    await userEvent.type(box.getByLabelText(/Reason/), 'Emergency care');
+    expect(box.getByText('Choose a reason.')).toBeInTheDocument();
+    await userEvent.selectOptions(box.getByLabelText(/Reason/), 'Emergency care');
     reply([{ ...locked, access: 'PENDING', rejectionReason: null }]);
     await userEvent.click(box.getByRole('button', { name: 'Send request' }));
     expect(post.mock.calls[0]?.slice(0, 2)).toEqual([
@@ -128,6 +129,20 @@ describe('Medical records', () => {
       { reason: 'Emergency care' },
     ]);
     expect(await screen.findByText('Waiting for admins')).toBeInTheDocument();
+  });
+
+  it('lets the doctor write a different reason with Other', async () => {
+    reply([locked]);
+    render(<DoctorRecordsPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Request access' }));
+    const box = within(screen.getByRole('dialog'));
+    await userEvent.selectOptions(box.getByLabelText(/Reason/), 'Other');
+    await userEvent.click(box.getByRole('button', { name: 'Send request' }));
+    expect(box.getByText('Write your reason.')).toBeInTheDocument();
+    expect(post).not.toHaveBeenCalled();
+    await userEvent.type(box.getByLabelText(/Your reason/), 'Comparing old scans');
+    await userEvent.click(box.getByRole('button', { name: 'Send request' }));
+    expect(post.mock.calls[0]?.[1]).toEqual({ reason: 'Comparing old scans' });
   });
 
   it('checks files before sending them', () => {

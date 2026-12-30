@@ -30,6 +30,16 @@ CREATE TABLE users (
 -- The same email cannot sign up twice, even with different capital letters
 CREATE UNIQUE INDEX users_email_unique ON users (lower(email));
 
+-- Doctors' certificate pictures (JPG or PNG)
+CREATE TABLE certificate_files (
+    reference    VARCHAR(512) PRIMARY KEY,                 -- same value as users.certificate_reference
+    file_name    VARCHAR(200) NOT NULL,
+    content_type VARCHAR(40)  NOT NULL
+        CHECK (content_type IN ('image/jpeg','image/png')),
+    content      BYTEA NOT NULL,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE TABLE connections (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     patient_id  UUID NOT NULL REFERENCES users(id),
