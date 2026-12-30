@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Badge, Button, Card } from '@/components/common';
+import { Badge, Card } from '@/components/common';
 import { Alert } from '@/components/feedback';
 import { ROUTES } from '@/constants';
 import '../components/auth.css';
@@ -26,16 +26,8 @@ export function PendingApprovalPage() {
       headerAction={<Badge variant="warning">Pending Approval</Badge>}
       footer={
         <div className="sc-row-between">
-          <Link to={ROUTES.REGISTER}>
-            <Button variant="secondary" size="sm">
-              Back to Registration
-            </Button>
-          </Link>
-          <Link to={ROUTES.LOGIN}>
-            <Button variant="primary" size="sm">
-              Go to Sign In
-            </Button>
-          </Link>
+          <Link to={ROUTES.REGISTER} className="sc-btn sc-btn--secondary sc-btn--sm">Back to Registration</Link>
+          <Link to={ROUTES.LOGIN} className="sc-btn sc-btn--primary sc-btn--sm">Go to Sign In</Link>
         </div>
       }
     >
@@ -46,15 +38,12 @@ export function PendingApprovalPage() {
 
         <div className="sc-stack-sm">
           <strong style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-navy-900)' }}>
-            Next steps
+            Step 2 of 3: administrators are reviewing
           </strong>
           <ol className="sc-pending-steps">
-            <li>Your registration details have been submitted securely.</li>
-            <li>Three independent SafeCare Space administrators will review your application.</li>
-            <li>
-              Once approved by all three administrators, you will be able to sign in with your
-              registered email and password.
-            </li>
+            <li>Done: your details were sent.</li>
+            <li>Now: three administrators review them.</li>
+            <li>Next: after all three approve, you can log in.</li>
           </ol>
         </div>
       </div>

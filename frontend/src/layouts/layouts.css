@@ -273,7 +273,7 @@
 }
 
 .sc-sidebar__phase {
-  font-size: 0.6875rem;
+  font-size: var(--font-size-xs);
   padding: 0.1rem 0.4rem;
   border-radius: var(--radius-full);
   background-color: rgba(255, 255, 255, 0.1);
@@ -337,6 +337,7 @@
 }
 
 .sc-topbar__title {
+  visibility: hidden;
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   color: var(--color-navy-900);
@@ -472,7 +473,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background-color: rgba(10, 27, 51, 0.45);
+    background-color: rgba(36, 51, 40, 0.5);
     z-index: calc(var(--z-sidebar) - 1);
   }
 
@@ -489,11 +490,63 @@
     display: inline-flex;
   }
 
+  .sc-topbar__title {
+    visibility: visible;
+  }
+
   .sc-topbar {
     padding: 0 var(--space-4);
   }
 
   .sc-dashboard__content {
     padding: var(--space-4);
+  }
+}
+
+.sc-sidebar :focus-visible {
+  outline-color: var(--color-text-inverse);
+}
+
+.sc-sidebar__link--active {
+  box-shadow: inset 3px 0 0 var(--color-accent-200);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (max-width: 640px) {
+  .sc-profile-trigger span:not(.sc-avatar),
+  .sc-topbar__actions > .sc-btn span {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .sc-brand__sub {
+    display: none;
+  }
+}
+
+/* Keep clear of notches and the phone's home bar */
+.sc-dashboard__content {
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  padding-right: max(var(--space-6), env(safe-area-inset-right));
+}
+
+.sc-sidebar {
+  padding-left: env(safe-area-inset-left);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.sc-topbar {
+  padding-right: max(var(--space-6), env(safe-area-inset-right));
+}
+
+.sc-auth__footer {
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 960px) {
+  .sc-dashboard__content,
+  .sc-topbar {
+    padding-right: max(var(--space-4), env(safe-area-inset-right));
   }
 }

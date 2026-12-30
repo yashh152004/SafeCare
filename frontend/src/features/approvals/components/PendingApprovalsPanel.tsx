@@ -72,7 +72,7 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
   const handleConfirmReject = async () => {
     if (!rejectTarget) return;
     if (!rejectReason.trim()) {
-      setRejectError('Please provide a reason for rejecting this applicant.');
+      setRejectError('Write why, for example: the licence number does not match.');
       return;
     }
 
@@ -178,11 +178,11 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
                       {req.currentAdminHasVoted ? (
                         <Badge variant="success">You voted: {req.currentAdminDecision}</Badge>
                       ) : (
-                        <div className="sc-row" style={{ gap: '8px' }}>
+                        <div className="sc-row-actions">
                           <Button
                             variant="primary"
                             size="sm"
-                            disabled={submittingId === req.id}
+                            loading={submittingId === req.id}
                             onClick={() => handleApprove(req)}
                           >
                             {submittingId === req.id ? 'Saving...' : 'Approve'}
@@ -221,6 +221,14 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
         footer={
           <>
             <Button
+              variant="danger"
+              size="sm"
+              loading={submittingId !== null}
+              onClick={handleConfirmReject}
+            >
+              Confirm Rejection
+            </Button>
+            <Button
               variant="secondary"
               size="sm"
               onClick={() => {
@@ -229,15 +237,7 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
                 setRejectError(null);
               }}
             >
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              disabled={submittingId !== null}
-              onClick={handleConfirmReject}
-            >
-              Confirm Rejection
+              Keep application
             </Button>
           </>
         }
@@ -250,6 +250,7 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
           <FormField
             id="reject-reason"
             label="Reason for rejection"
+            hint="Example: Licence number does not match the certificate"
             required
             error={rejectError ?? undefined}
           >
@@ -260,7 +261,6 @@ export function PendingApprovalsPanel({ onCountChange }: PendingApprovalsPanelPr
                 setRejectReason(e.target.value);
                 if (rejectError) setRejectError(null);
               }}
-              placeholder="e.g., Licence number does not match uploaded certificate"
             />
           </FormField>
         </div>

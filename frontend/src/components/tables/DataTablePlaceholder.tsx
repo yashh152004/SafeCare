@@ -22,14 +22,7 @@ export function DataTablePlaceholder({
         </thead>
         <tbody>
           <tr>
-            <td
-              colSpan={columns.length}
-              style={{
-                textAlign: 'center',
-                color: 'var(--color-text-muted)',
-                padding: 'var(--space-8)',
-              }}
-            >
+            <td colSpan={columns.length} className="sc-table__empty">
               {emptyMessage}
             </td>
           </tr>

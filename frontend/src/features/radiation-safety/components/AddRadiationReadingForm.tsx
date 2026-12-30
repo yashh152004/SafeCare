@@ -38,6 +38,7 @@ export function AddRadiationReadingForm({ people, onSaved }: Props) {
   const [note, setNote] = useState('');
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [tried, setTried] = useState(false);
 
   const person = people.find((p) => p.personId === personId);
   const amountMsv = Number(amount);
@@ -48,10 +49,11 @@ export function AddRadiationReadingForm({ people, onSaved }: Props) {
     setMessage(null);
 
     if (!personId || !(amountMsv > 0) || !readingDate) {
-      setMessage({ ok: false, text: 'Choose a person, a date and an amount above 0.' });
+      setTried(true);
       return;
     }
 
+    setTried(false);
     setSaving(true);
     try {
       await radiationService.addReading({ personId, amountMsv, readingDate, note });
@@ -73,39 +75,39 @@ export function AddRadiationReadingForm({ people, onSaved }: Props) {
       <form className="sc-stack" onSubmit={handleSubmit} noValidate>
         {message && <Alert variant={message.ok ? 'success' : 'danger'}>{message.text}</Alert>}
 
-        <FormField id="dose-person" label="Person" required>
-          <Select
-            id="dose-person"
-            value={personId}
-            onChange={(e) => setPersonId(e.target.value)}
-            placeholder="Choose a person"
-            options={people.map((p) => ({
-              value: p.personId,
-              label: `${p.personName} (${ROLE_METADATA[p.role].label})`,
-            }))}
-          />
-        </FormField>
-
-        <FormField id="dose-amount" label="Amount (mSv)" required>
-          <Input
-            id="dose-amount"
-            type="number"
-            min="0.001"
-            step="0.001"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-          />
-        </FormField>
-
-        <FormField id="dose-date" label="Reading date" required>
-          <Input
-            id="dose-date"
-            type="date"
-            max={dateText()}
-            value={readingDate}
-            onChange={(e) => setReadingDate(e.target.value)}
-          />
-        </FormField>
+        <div className="sc-grid-3">
+          <FormField id="dose-person" label="Person" required error={tried && !personId ? 'Choose who this reading is for.' : undefined}>
+            <Select
+              id="dose-person"
+              value={personId}
+              onChange={(e) => setPersonId(e.target.value)}
+              placeholder="Choose a person"
+              options={people.map((p) => ({
+                value: p.personId,
+                label: `${p.personName} (${ROLE_METADATA[p.role].label})`,
+              }))}
+            />
+          </FormField>
+          <FormField id="dose-amount" label="Amount (mSv)" required error={tried && !(amountMsv > 0) ? 'Type a number above 0, such as 0.5.' : undefined}>
+            <Input
+              id="dose-amount"
+              type="number"
+              min="0.001"
+              step="0.001"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+          </FormField>
+          <FormField id="dose-date" label="Reading date" required error={tried && !readingDate ? 'Choose the date of the reading.' : undefined}>
+            <Input
+              id="dose-date"
+              type="date"
+              max={dateText()}
+              value={readingDate}
+              onChange={(e) => setReadingDate(e.target.value)}
+            />
+          </FormField>
+        </div>
 
         <FormField id="dose-note" label="Note">
           <Input
@@ -123,10 +125,12 @@ export function AddRadiationReadingForm({ people, onSaved }: Props) {
           </p>
         )}
 
-        <Button type="submit" disabled={saving}>
-          {saving ? 'Saving...' : 'Save reading'}
-        </Button>
+        <div className="sc-form__actions">
+          <Button type="submit" loading={saving}>
+            {saving ? 'Saving...' : 'Save reading'}
+          </Button>
+        </div>
       </form>
     </Card>
   );
-}
+}

@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-import { Badge } from '@/components/common';
 import { ROLE_METADATA } from '@/constants';
 import { classNames } from '@/utils';
 import { RegistrationForm, type RegistrationLiveDraft } from '../components/RegistrationForm';
@@ -33,15 +32,6 @@ export function RegistrationPage() {
   }, []);
 
   const roleMeta = ROLE_METADATA[draft.role];
-  const initials =
-    draft.fullName
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('') || roleMeta.shortLabel.slice(0, 2).toUpperCase();
-
   const checklist = [
     { label: 'Name, email & phone', done: draft.checks.identityReady },
     { label: 'Strong password confirmed', done: draft.checks.passwordReady },
@@ -72,69 +62,11 @@ export function RegistrationPage() {
 
         <aside
           className="sc-auth-panel sc-auth-panel--sticky"
-          aria-label="Live application preview and approval steps"
+          aria-label="Your progress and approval steps"
         >
-          <div className="sc-dossier-header">
-            <span className="sc-dossier-avatar">{initials}</span>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="sc-dossier-name">
-                {draft.fullName.trim() || 'Your name'}
-              </div>
-              <div className="sc-dossier-sub">
-                {draft.email.trim() || 'email@hospital.org'}
-              </div>
-            </div>
-            <Badge variant="info">{roleMeta.shortLabel}</Badge>
-          </div>
-
-          <div className="sc-dossier-fields">
-            <div className="sc-dossier-row">
-              <span className="sc-dossier-row__label">Phone</span>
-              <span className="sc-dossier-row__val">{draft.phone.trim() || '—'}</span>
-            </div>
-
-            {draft.role === 'PATIENT' ? (
-              <div className="sc-dossier-row">
-                <span className="sc-dossier-row__label">Date of birth</span>
-                <span className="sc-dossier-row__val">{draft.dateOfBirth || '—'}</span>
-              </div>
-            ) : (
-              <>
-                <div className="sc-dossier-row">
-                  <span className="sc-dossier-row__label">
-                    {draft.role === 'DOCTOR' ? 'Licence' : 'Registration / ID'}
-                  </span>
-                  <span className="sc-dossier-row__val">
-                    {draft.registrationNumber.trim() || '—'}
-                  </span>
-                </div>
-                {draft.role === 'DOCTOR' && (
-                  <div className="sc-dossier-row">
-                    <span className="sc-dossier-row__label">Specialisation</span>
-                    <span className="sc-dossier-row__val">
-                      {draft.specialisation.trim() || '—'}
-                    </span>
-                  </div>
-                )}
-                <div className="sc-dossier-row">
-                  <span className="sc-dossier-row__label">Organisation</span>
-                  <span className="sc-dossier-row__val">{draft.organisation.trim() || '—'}</span>
-                </div>
-                {draft.role === 'DOCTOR' && (
-                  <div className="sc-dossier-row">
-                    <span className="sc-dossier-row__label">Certificate</span>
-                    <span className="sc-dossier-row__val">
-                      {draft.certificateName ?? 'Not uploaded'}
-                    </span>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
           <div className="sc-readiness">
             <div className="sc-readiness__head">
-              <span>Application readiness</span>
+              <span>Your progress</span>
               <span>
                 {completedCount} of {checklist.length}
               </span>
@@ -168,7 +100,7 @@ export function RegistrationPage() {
                   <span className="sc-steps-list__num">1</span>
                   <div>
                     <div className="sc-steps-list__title">You send your details</div>
-                    <p className="sc-steps-list__desc">Your account starts as PENDING.</p>
+                    <p className="sc-steps-list__desc">Your account waits for approval.</p>
                   </div>
                 </li>
                 <li className="sc-steps-list__item">

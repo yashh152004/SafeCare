@@ -56,7 +56,7 @@ export function AppointmentModal({ connection, onClose, onSaved }: Props) {
           <Button variant="secondary" size="sm" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" form="appointment-form" size="sm" disabled={saving}>
+          <Button type="submit" form="appointment-form" size="sm" loading={saving}>
             {saving ? 'Saving...' : 'Confirm'}
           </Button>
         </>

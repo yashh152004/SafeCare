@@ -89,13 +89,13 @@ export function DoctorPatientsPanel() {
       <PatientTable
         title="New Requests"
         columns={['Patient', 'Requested', 'Action']}
-        emptyMessage="No new patient requests."
+        emptyMessage="No new requests. Patients send them from Find Doctors."
         rows={connections.filter((c) => c.status === 'PENDING')}
         renderCells={(c) => (
           <>
             <td>{formatDateTime(c.requestedAt)}</td>
             <td>
-              <div className="sc-row">
+              <div className="sc-row-actions">
                 <Button
                   size="sm"
                   disabled={rejectingId !== null}
@@ -107,6 +107,7 @@ export function DoctorPatientsPanel() {
                   variant="danger"
                   size="sm"
                   disabled={rejectingId !== null}
+                  loading={rejectingId === c.id}
                   onClick={() => handleReject(c)}
                 >
                   Reject
@@ -120,14 +121,14 @@ export function DoctorPatientsPanel() {
       <PatientTable
         title="Connected Patients"
         columns={['Patient', 'Appointment', 'Connected since', 'Action']}
-        emptyMessage="No connected patients yet."
+        emptyMessage="No patients yet. Accept a request above to connect."
         rows={connections.filter((c) => c.status === 'ACCEPTED')}
         renderCells={(c) => (
           <>
             <td>{formatDateTime(c.appointmentAt)}</td>
             <td>{formatDateTime(c.decidedAt)}</td>
             <td>
-              <div className="sc-row">
+              <div className="sc-row-actions">
                 <Button variant="secondary" size="sm" onClick={() => setScheduling(c)}>
                   Change appointment
                 </Button>
@@ -143,7 +144,7 @@ export function DoctorPatientsPanel() {
       <PatientTable
         title="Rejected and Ended"
         columns={['Patient', 'Status', 'Date', 'Reason']}
-        emptyMessage="Nothing here yet."
+        emptyMessage="Rejected requests and ended connections will be kept here."
         rows={connections.filter((c) => c.status === 'REJECTED' || c.status === 'ENDED')}
         renderCells={(c) => (
           <>

@@ -1,5 +1,5 @@
 import { Link, Outlet } from 'react-router-dom';
-import { BrandShieldIcon, Button } from '@/components/common';
+import { BrandShieldIcon } from '@/components/common';
 import { isValidUserRole, ROLE_HOME_ROUTE, ROUTES } from '@/constants';
 import { useAuth } from '@/hooks';
 import './layouts.css';
@@ -29,23 +29,11 @@ export function PublicLayout() {
 
           <nav className="sc-public__nav" aria-label="Primary navigation">
             {hasActiveDashboard ? (
-              <Link to={ROLE_HOME_ROUTE[user.role]}>
-                <Button variant="primary" size="sm">
-                  Open Dashboard
-                </Button>
-              </Link>
+              <Link to={ROLE_HOME_ROUTE[user.role]} className="sc-btn sc-btn--primary sc-btn--sm">Open Dashboard</Link>
             ) : (
               <>
-                <Link to={ROUTES.LOGIN}>
-                  <Button variant="secondary" size="sm">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link to={ROUTES.REGISTER}>
-                  <Button variant="primary" size="sm">
-                    Register
-                  </Button>
-                </Link>
+                <Link to={ROUTES.LOGIN} className="sc-btn sc-btn--secondary sc-btn--sm">Sign In</Link>
+                <Link to={ROUTES.REGISTER} className="sc-btn sc-btn--primary sc-btn--sm">Register</Link>
               </>
             )}
           </nav>

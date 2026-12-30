@@ -75,7 +75,7 @@ export function DoctorSearchPanel() {
         {loading ? (
           <LoadingSpinner label="Loading doctors..." />
         ) : shown.length === 0 ? (
-          <DataTablePlaceholder columns={COLUMNS} emptyMessage="No approved doctors found." />
+          <DataTablePlaceholder columns={COLUMNS} emptyMessage="No doctors match. Clear the name or choose All specialisations." />
         ) : (
           <div className="sc-table-wrapper">
             <table className="sc-table">
@@ -103,6 +103,7 @@ export function DoctorSearchPanel() {
                             <Button
                               size="sm"
                               disabled={sendingId !== null}
+                              loading={sendingId === doctor.id}
                               onClick={() => handleSend(doctor)}
                             >
                               {sendingId === doctor.id ? 'Sending...' : 'Send request'}

@@ -3,6 +3,21 @@
  * Theme: Warm parchment canvas (#F5F3EA), pure white cards, deep clinical sage (#4A6150)
  * ============================================================================ */
 
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('/fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+
 :root {
   /* Brand Palette — Clinical Sage & Forest Green (kept variable aliases compatible) */
   --color-navy-950: #243328;
@@ -31,7 +46,8 @@
   --color-text-primary: #2c352d;
   --color-text-heading: #455c4b;
   --color-text-secondary: #5d685f;
-  --color-text-muted: #7f8980;
+  --color-text-muted: #626c63; /* 4.9:1 on the page colour */
+  --color-border-field: #8a8675; /* 3:1, so input boxes can be seen */
   --color-text-inverse: #f7f6f0;
   --color-text-inverse-muted: #c8d6cb;
 
@@ -53,17 +69,16 @@
   --color-info-text: #3b5542;
 
   /* Typography — Clean Humanist Sans */
-  --font-family-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont,
-    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family-sans: 'Atkinson Next', 'Segoe UI', system-ui, sans-serif;
   --font-family-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
 
-  --font-size-xs: 0.75rem;     /* 12px */
-  --font-size-sm: 0.875rem;    /* 14px */
-  --font-size-md: 1rem;        /* 16px */
-  --font-size-lg: 1.125rem;    /* 18px */
-  --font-size-xl: 1.25rem;     /* 20px */
-  --font-size-2xl: 1.625rem;   /* 26px */
-  --font-size-3xl: 2rem;       /* 32px */
+  --font-size-xs: 0.8125rem;   /* 13px: hints, badges */
+  --font-size-sm: 0.9375rem;   /* 15px: tables, buttons, labels */
+  --font-size-md: 1.0625rem;   /* 17px: body */
+  --font-size-lg: 1.1875rem;   /* 19px: card titles */
+  --font-size-xl: 1.375rem;    /* 22px: section titles */
+  --font-size-2xl: 1.875rem;    /* 30px: page titles */
+  --font-size-3xl: 2.5rem;      /* 40px: big numbers */
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -85,18 +100,23 @@
   --space-10: 2.5rem;   /* 40px */
   --space-12: 3rem;     /* 48px */
 
-  /* Border Radii (Soft & Natural) */
-  --radius-sm: 5px;
-  --radius-md: 7px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
+  /* Corners: small for controls, bigger for containers */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
   --radius-full: 9999px;
 
-  /* Shadows (Whisper-light, organic) */
-  --shadow-xs: 0 1px 2px rgba(44, 53, 45, 0.04);
-  --shadow-sm: 0 2px 6px rgba(44, 53, 45, 0.05);
-  --shadow-md: 0 4px 14px rgba(44, 53, 45, 0.07);
-  --shadow-lg: 0 10px 24px rgba(44, 53, 45, 0.1);
+  /* Control heights: buttons and inputs line up */
+  --control-sm: 2.25rem;
+  --control-md: 2.75rem;
+  --control-lg: 3rem;
+
+  /* Depth only for things that float (menus, pop-ups) */
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: 0 4px 14px rgba(44, 53, 45, 0.08);
+  --shadow-lg: 0 16px 40px rgba(36, 51, 40, 0.18);
 
   /* Layout Dimensions */
   --sidebar-width: 256px;
