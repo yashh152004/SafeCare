@@ -9,6 +9,7 @@ import {
   TopBar,
   useDashboardRouteMeta,
 } from './components';
+import { ScrollMemory } from './components/ScrollMemory';
 import './layouts.css';
 
 /**
@@ -29,6 +30,7 @@ export function DashboardLayout() {
 
   return (
     <div className="sc-dashboard">
+      <ScrollMemory />
       <Sidebar
         role={user.role}
         items={navItems}

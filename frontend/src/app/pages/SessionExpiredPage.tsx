@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Badge, Button, Card } from '@/components/common';
+import { Badge, Card } from '@/components/common';
 import { Alert } from '@/components/feedback';
 import { ROUTES } from '@/constants';
 import { useAuth } from '@/hooks';
@@ -20,12 +20,8 @@ export function SessionExpiredPage() {
             continue.
           </Alert>
           <div className="sc-row">
-            <Link to={ROUTES.LOGIN} onClick={clearSessionExpired}>
-              <Button variant="primary">Sign In Again</Button>
-            </Link>
-            <Link to={ROUTES.REGISTER} onClick={clearSessionExpired}>
-              <Button variant="secondary">Register</Button>
-            </Link>
+            <Link to={ROUTES.LOGIN} className="sc-btn sc-btn--primary" onClick={clearSessionExpired}>Sign In Again</Link>
+            <Link to={ROUTES.REGISTER} className="sc-btn sc-btn--secondary" onClick={clearSessionExpired}>Register</Link>
           </div>
         </div>
       </Card>

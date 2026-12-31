@@ -1,11 +1,14 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button, Card, Modal } from '@/components/common';
-import { Alert } from '@/components/feedback';
+import { Alert, EmptyState, UndoToast } from '@/components/feedback';
 import { FormField, Input } from '@/components/forms';
 import { extractApiError } from '@/services/api';
 import { downloadCsv } from '../exposure';
 import { radiationService } from '../services/radiationService';
 import type { RadiationReadingItem } from '../types';
+
+/** How long Undo stays on screen before the reading is really deleted. */
+const UNDO_MS = 6000;
 
 interface Props {
   readings: RadiationReadingItem[];
@@ -25,8 +28,55 @@ export function ReadingsTable({ readings, onChanged }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [undoable, setUndoable] = useState<RadiationReadingItem | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const pending = useRef<RadiationReadingItem | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  /** Really deletes the reading that is waiting for Undo. */
+  const commitDelete = async () => {
+    const reading = pending.current;
+    if (!reading) return;
+    pending.current = null;
+    window.clearTimeout(timer.current);
+    setUndoable(null);
+    try {
+      await radiationService.deleteReading(reading.id);
+      await onChanged();
+    } catch (err) {
+      setHidden((ids) => ids.filter((id) => id !== reading.id));
+      setListError(`The reading was not deleted. ${extractApiError(err).message}`);
+    }
+  };
+
+  // Leaving the page finishes a delete that is still waiting
+  const commitRef = useRef(commitDelete);
+  commitRef.current = commitDelete;
+  useEffect(() => () => void commitRef.current(), []);
+
+  const startDelete = (reading: RadiationReadingItem) => {
+    void commitDelete();
+    setDeleting(null);
+    setListError(null);
+    pending.current = reading;
+    setUndoable(reading);
+    setHidden((ids) => [...ids, reading.id]);
+    timer.current = window.setTimeout(() => void commitRef.current(), UNDO_MS);
+  };
+
+  const undoDelete = () => {
+    const reading = pending.current;
+    if (!reading) return;
+    pending.current = null;
+    window.clearTimeout(timer.current);
+    setUndoable(null);
+    setHidden((ids) => ids.filter((id) => id !== reading.id));
+  };
+
+  const present = readings.filter((r) => !hidden.includes(r.id));
   const today = new Date().toLocaleDateString('en-CA');
-  const shown = readings.filter(
+  const shown = present.filter(
     (r) =>
       r.personName.toLowerCase().includes(name.trim().toLowerCase()) &&
       (!from || r.readingDate >= from) &&
@@ -47,7 +97,6 @@ export function ReadingsTable({ readings, onChanged }: Props) {
     try {
       await action();
       setEditing(null);
-      setDeleting(null);
       await onChanged();
     } catch (err) {
       setError(extractApiError(err).message);
@@ -60,7 +109,11 @@ export function ReadingsTable({ readings, onChanged }: Props) {
     event.preventDefault();
     if (!editing) return;
     if (!(Number(amount) > 0) || !date) {
-      setError('Enter a date and an amount above 0.');
+      setError(
+        !(Number(amount) > 0)
+          ? 'Type an amount above 0, such as 0.5.'
+          : 'Choose the date of the reading.'
+      );
       return;
     }
     void run(() =>
@@ -76,23 +129,27 @@ export function ReadingsTable({ readings, onChanged }: Props) {
     <Card
       title="All Readings"
       headerAction={
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={shown.length === 0}
-          onClick={() =>
-            downloadCsv(
-              'radiation-readings.csv',
-              ['Person', 'Date', 'Amount (mSv)', 'Note'],
-              shown.map((r) => [r.personName, r.readingDate, r.amountMsv, r.note ?? ''])
-            )
-          }
-        >
-          Download
-        </Button>
+        <div className="sc-download">
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={shown.length === 0}
+            onClick={() =>
+              downloadCsv(
+                'radiation-readings.csv',
+                ['Person', 'Date', 'Amount (mSv)', 'Note'],
+                shown.map((r) => [r.personName, r.readingDate, r.amountMsv, r.note ?? ''])
+              )
+            }
+          >
+            Download
+          </Button>
+          {shown.length === 0 && <span className="sc-field__hint">Nothing to download yet</span>}
+        </div>
       }
     >
       <div className="sc-stack">
+        {listError && <Alert variant="danger">{listError}</Alert>}
         <div className="sc-grid-3">
           <FormField id="filter-name" label="Search by name">
             <Input id="filter-name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -106,7 +163,14 @@ export function ReadingsTable({ readings, onChanged }: Props) {
         </div>
 
         {shown.length === 0 ? (
-          <p>No readings to show.</p>
+          <EmptyState
+            title={present.length === 0 ? 'No readings yet' : 'No readings match'}
+            description={
+              present.length === 0
+                ? 'Use the form above to record the first one.'
+                : 'Change the name or dates to see more.'
+            }
+          />
         ) : (
           <div className="sc-table-wrapper">
             <table className="sc-table">
@@ -127,7 +191,7 @@ export function ReadingsTable({ readings, onChanged }: Props) {
                     <td>{r.amountMsv}</td>
                     <td>{r.note || '-'}</td>
                     <td>
-                      <div className="sc-row">
+                      <div className="sc-row-actions">
                         <Button variant="secondary" size="sm" onClick={() => openEdit(r)}>
                           Edit
                         </Button>
@@ -176,27 +240,39 @@ export function ReadingsTable({ readings, onChanged }: Props) {
           <FormField id="edit-note" label="Note">
             <Input id="edit-note" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
           </FormField>
-          <Button type="submit" disabled={busy}>
-            {busy ? 'Saving...' : 'Save correction'}
-          </Button>
+          <div className="sc-form__actions">
+            <Button variant="secondary" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={busy}>
+              {busy ? 'Saving...' : 'Save correction'}
+            </Button>
+          </div>
         </form>
       </Modal>
 
       <Modal isOpen={deleting !== null} title="Delete reading?" onClose={() => setDeleting(null)}>
         <div className="sc-stack">
-          {error && <Alert variant="danger">{error}</Alert>}
           <p>
             Delete {deleting?.amountMsv} mSv on {deleting?.readingDate} for {deleting?.personName}?
           </p>
-          <Button
-            variant="danger"
-            disabled={busy}
-            onClick={() => deleting && void run(() => radiationService.deleteReading(deleting.id))}
-          >
-            {busy ? 'Deleting...' : 'Yes, delete'}
-          </Button>
+          <div className="sc-row-between">
+            <Button variant="danger" onClick={() => deleting && startDelete(deleting)}>
+              Yes, delete
+            </Button>
+            <Button variant="secondary" onClick={() => setDeleting(null)}>
+              Keep reading
+            </Button>
+          </div>
         </div>
       </Modal>
+
+      {undoable && (
+        <UndoToast
+          message={`Deleted ${undoable.amountMsv} mSv for ${undoable.personName}.`}
+          onUndo={undoDelete}
+        />
+      )}
     </Card>
   );
 }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Button, Card } from '@/components/common';
+import { Card } from '@/components/common';
 import { Alert } from '@/components/feedback';
 import { isValidUserRole, ROLE_HOME_ROUTE, ROUTES } from '@/constants';
 import { useAuth } from '@/hooks';
@@ -21,17 +21,11 @@ export function UnauthorizedPage() {
           </Alert>
           <div className="sc-row">
             {canReturnToDashboard ? (
-              <Link to={ROLE_HOME_ROUTE[user.role]}>
-                <Button variant="primary">Return to My Dashboard</Button>
-              </Link>
+              <Link to={ROLE_HOME_ROUTE[user.role]} className="sc-btn sc-btn--primary">Return to My Dashboard</Link>
             ) : (
-              <Link to={ROUTES.LOGIN}>
-                <Button variant="primary">Go to Sign In</Button>
-              </Link>
+              <Link to={ROUTES.LOGIN} className="sc-btn sc-btn--primary">Go to Sign In</Link>
             )}
-            <Link to={ROUTES.REGISTER}>
-              <Button variant="secondary">Registration</Button>
-            </Link>
+            <Link to={ROUTES.REGISTER} className="sc-btn sc-btn--secondary">Registration</Link>
           </div>
         </div>
       </Card>

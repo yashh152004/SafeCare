@@ -54,11 +54,11 @@ export function EndConnectionModal({
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" form="end-form" variant="danger" size="sm" disabled={saving}>
+          <Button type="submit" form="end-form" variant="danger" size="sm" loading={saving}>
             {saving ? 'Ending...' : 'End connection'}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={onClose}>
+            Keep connection
           </Button>
         </>
       }

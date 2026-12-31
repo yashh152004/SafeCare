@@ -16,13 +16,15 @@ import { DashboardProfileSummary } from '../components/DashboardProfileSummary';
 export function SafetyOfficerDashboardPage() {
   const [people, setPeople] = useState<RadiationSummaryItem[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<RadiationStatus | null>(null);
 
   useEffect(() => {
     radiationService
       .getExposureSummary()
       .then(setPeople)
-      .catch((err) => setError(extractApiError(err).message));
+      .catch((err) => setError(extractApiError(err).message))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -39,11 +41,20 @@ export function SafetyOfficerDashboardPage() {
       <div className="sc-grid-3">
         {STATUS_ORDER.map((status) => (
           <Card key={status}>
-            <StatusBadge status={status} />
-            <h2>{people.filter((p) => p.status === status).length}</h2>
-            <Button variant="secondary" size="sm" onClick={() => setOpen(status)}>
-              Show names
-            </Button>
+            <div className="sc-stat">
+              <StatusBadge status={status} />
+              <span className="sc-stat__value">
+                {loading || error ? '–' : people.filter((p) => p.status === status).length}
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={loading || !!error}
+                onClick={() => setOpen(status)}
+              >
+                Show names
+              </Button>
+            </div>
           </Card>
         ))}
       </div>
@@ -67,13 +78,9 @@ export function SafetyOfficerDashboardPage() {
       )}
 
       <div className="sc-row">
-        <Link to={ROUTES.SAFETY_OFFICER.RADIATION}>
-          <Button>Add a reading</Button>
-        </Link>
-        <Link to={ROUTES.SAFETY_OFFICER.EXPOSURE_SUMMARY}>
-          <Button variant="secondary">View exposure summary</Button>
-        </Link>
+        <Link to={ROUTES.SAFETY_OFFICER.RADIATION} className="sc-btn sc-btn--primary">Add a reading</Link>
+        <Link to={ROUTES.SAFETY_OFFICER.EXPOSURE_SUMMARY} className="sc-btn sc-btn--secondary">View exposure summary</Link>
       </div>
     </div>
   );
-}
+}

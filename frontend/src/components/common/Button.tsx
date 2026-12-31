@@ -8,6 +8,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  /** Shows a small spinner and stops a second click. */
+  loading?: boolean;
 }
 
 export function Button({
@@ -16,6 +18,8 @@ export function Button({
   fullWidth = false,
   className,
   type = 'button',
+  loading = false,
+  disabled,
   ...props
 }: ButtonProps) {
   return (
@@ -28,6 +32,8 @@ export function Button({
         fullWidth && 'sc-btn--full',
         className
       )}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...props}
     />
   );

@@ -80,7 +80,7 @@ export function Sidebar({
         </div>
 
         <div className="sc-sidebar__role-strip">
-          <span>Portal</span>
+          <span>Signed in as</span>
           <span className="sc-sidebar__role-label">{roleMeta.label}</span>
         </div>
 
@@ -90,6 +90,7 @@ export function Sidebar({
               key={item.id}
               to={item.path}
               end
+              viewTransition
               onClick={onClose}
               title={isCollapsed ? item.label : undefined}
               className={({ isActive }) =>
@@ -103,11 +104,6 @@ export function Sidebar({
             </NavLink>
           ))}
         </nav>
-
-        <div className="sc-sidebar__footer">
-          <div>SafeCare Space</div>
-          <div>Healthcare &amp; Safety Portal</div>
-        </div>
       </aside>
     </>
   );

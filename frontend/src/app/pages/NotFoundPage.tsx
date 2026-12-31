@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Button, Card } from '@/components/common';
+import { Card } from '@/components/common';
 import { ROUTES } from '@/constants';
 
 export function NotFoundPage() {
@@ -10,12 +10,8 @@ export function NotFoundPage() {
         subtitle="The page you requested could not be found."
       >
         <div className="sc-row">
-          <Link to={ROUTES.REGISTER}>
-            <Button variant="primary">Go to Registration</Button>
-          </Link>
-          <Link to={ROUTES.LOGIN}>
-            <Button variant="secondary">Sign In</Button>
-          </Link>
+          <Link to={ROUTES.REGISTER} className="sc-btn sc-btn--primary">Go to Registration</Link>
+          <Link to={ROUTES.LOGIN} className="sc-btn sc-btn--secondary">Sign In</Link>
         </div>
       </Card>
     </div>

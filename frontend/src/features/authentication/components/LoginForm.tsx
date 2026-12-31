@@ -42,13 +42,13 @@ export function LoginForm() {
   const validate = (): boolean => {
     const errors: FieldValidationErrors = {};
     if (!email.trim()) {
-      errors.email = 'Email address is required.';
+      errors.email = 'Type the email you registered with.';
     } else if (!isEmailValid) {
-      errors.email = 'Enter a valid email address.';
+      errors.email = 'Add the missing part, like name@hospital.org.';
     }
 
     if (!password) {
-      errors.password = 'Password is required.';
+      errors.password = 'Type your password.';
     }
 
     setFieldErrors(errors);
@@ -142,7 +142,6 @@ export function LoginForm() {
                 setFieldErrors((prev) => ({ ...prev, email: undefined }));
               }
             }}
-            placeholder="name@hospital.org"
             autoComplete="email"
             disabled={isSubmitting}
           />
@@ -161,13 +160,12 @@ export function LoginForm() {
               setFieldErrors((prev) => ({ ...prev, password: undefined }));
             }
           }}
-          placeholder="Enter your password"
           autoComplete="current-password"
           disabled={isSubmitting}
         />
       </FormField>
 
-      <Button type="submit" variant="primary" size="lg" fullWidth disabled={isSubmitting}>
+      <Button type="submit" variant="primary" size="lg" fullWidth loading={isSubmitting}>
         {isSubmitting ? 'Signing in...' : 'Log in'}
       </Button>
     </form>

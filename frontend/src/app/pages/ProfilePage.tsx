@@ -276,9 +276,11 @@ export function ProfilePage() {
               </FormField>
             )}
 
-            <Button type="submit" variant="primary" disabled={savingProfile}>
-              {savingProfile ? 'Saving Changes...' : 'Save Profile Changes'}
-            </Button>
+            <div className="sc-form__actions">
+              <Button type="submit" variant="primary" loading={savingProfile}>
+                {savingProfile ? 'Saving Changes...' : 'Save Profile Changes'}
+              </Button>
+            </div>
           </form>
         </Card>
 
@@ -333,9 +335,11 @@ export function ProfilePage() {
               />
             </FormField>
 
-            <Button type="submit" variant="primary" disabled={savingPassword}>
-              {savingPassword ? 'Updating Password...' : 'Update Password'}
-            </Button>
+            <div className="sc-form__actions">
+              <Button type="submit" variant="primary" loading={savingPassword}>
+                {savingPassword ? 'Updating Password...' : 'Update Password'}
+              </Button>
+            </div>
           </form>
         </Card>
       </div>

@@ -561,3 +561,18 @@
     align-items: flex-start;
   }
 }
+
+.sc-auth-narrow {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+/* Chosen role: tick and double border, not colour alone */
+.sc-role-pill--active {
+  box-shadow: 0 0 0 2px var(--color-white), 0 0 0 4px var(--color-navy-700);
+}
+
+.sc-role-pill--active::before {
+  content: '\2713' / '';
+  font-weight: var(--font-weight-bold);
+}

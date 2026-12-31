@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Badge, BellIcon, Button, LogoutIcon, MenuIcon } from '@/components/common';
-import { ROLE_METADATA, ROLE_PROFILE_ROUTE, ROUTES } from '@/constants';
+import { Badge, Button, LogoutIcon, MenuIcon } from '@/components/common';
+import { getNavigationForRole, ROLE_METADATA, ROLE_PROFILE_ROUTE, ROUTES } from '@/constants';
 import { useAuth } from '@/hooks';
+import { CommandMenu } from './CommandMenu';
 
 export interface TopBarProps {
   pageTitle: string;
@@ -16,7 +17,7 @@ export interface TopBarProps {
 export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [openMenu, setOpenMenu] = useState<'notifications' | 'profile' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'profile' | null>(null);
 
   if (!user) {
     return null;
@@ -53,43 +54,23 @@ export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
       </div>
 
       <div className="sc-topbar__actions">
-        <button
-          type="button"
-          className="sc-icon-btn"
-          aria-label="Notifications"
-          aria-expanded={openMenu === 'notifications'}
-          onClick={() =>
-            setOpenMenu((prev) => (prev === 'notifications' ? null : 'notifications'))
-          }
-        >
-          <BellIcon size={18} />
-        </button>
+        <CommandMenu items={getNavigationForRole(user.role)} />
 
         <button
           type="button"
           className="sc-profile-trigger"
           aria-expanded={openMenu === 'profile'}
+          aria-label={`Account menu for ${user.fullName}`}
           onClick={() => setOpenMenu((prev) => (prev === 'profile' ? null : 'profile'))}
         >
-          <span className="sc-avatar">{initials}</span>
+          <span className="sc-avatar" aria-hidden="true">{initials}</span>
           <span>{user.fullName}</span>
         </button>
 
-        <Button variant="secondary" size="sm" onClick={handleLogout}>
+        <Button variant="secondary" size="sm" onClick={handleLogout} aria-label="Logout">
           <LogoutIcon size={15} />
           <span>Logout</span>
         </Button>
-
-        {openMenu === 'notifications' && (
-          <div className="sc-dropdown" role="region" aria-label="Notifications">
-            <div className="sc-dropdown__header">
-              <strong>Notifications</strong>
-            </div>
-            <div className="sc-dropdown__body">
-              <p>You have no new notifications.</p>
-            </div>
-          </div>
-        )}
 
         {openMenu === 'profile' && (
           <div className="sc-dropdown" role="region" aria-label="User Profile Menu">
@@ -107,10 +88,12 @@ export function TopBar({ pageTitle, onOpenSidebar }: TopBarProps) {
             </div>
 
             <div className="sc-dropdown__footer">
-              <Link to={profilePath} onClick={() => setOpenMenu(null)}>
-                <Button variant="subtle" size="sm" fullWidth>
-                  View &amp; Edit Profile
-                </Button>
+              <Link
+                to={profilePath}
+                className="sc-btn sc-btn--subtle sc-btn--sm sc-btn--full"
+                onClick={() => setOpenMenu(null)}
+              >
+                View &amp; Edit Profile
               </Link>
               <Button variant="secondary" size="sm" fullWidth onClick={handleLogout}>
                 <LogoutIcon size={14} />

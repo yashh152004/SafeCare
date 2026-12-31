@@ -1,15 +1,11 @@
+/** Grey placeholder lines shown while data is on its way. */
 export function LoadingSpinner({ label = 'Loading...' }: { label?: string }) {
   return (
-    <div
-      className="sc-row"
-      style={{ justifyContent: 'center', padding: 'var(--space-8)' }}
-      role="status"
-      aria-live="polite"
-    >
-      <div className="sc-spinner" />
-      <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
-        {label}
-      </span>
+    <div className="sc-loading" role="status" aria-live="polite">
+      <div className="sc-skeleton" aria-hidden="true" />
+      <div className="sc-skeleton" aria-hidden="true" />
+      <div className="sc-skeleton" aria-hidden="true" />
+      <span className="sc-loading__label">{label}</span>
     </div>
   );
 }
