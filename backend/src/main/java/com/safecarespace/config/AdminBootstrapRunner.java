@@ -53,21 +53,25 @@ public class AdminBootstrapRunner implements ApplicationRunner {
                 .filter(AdminBootstrapProperties.AdminSeedAccount::isConfigured)
                 .toList();
 
+        if (configuredAdmins.isEmpty()) {
+            log.warn("Admin bootstrap is enabled, but no admin passwords are configured. Set APP_BOOTSTRAP_ADMIN_1/2/3_PASSWORD in backend/.env.");
+            return;
+        }
+
         if (configuredAdmins.size() > MAX_ADMIN_ACCOUNTS) {
             throw new IllegalStateException(
                     "SafeCare Space permits at most " + MAX_ADMIN_ACCOUNTS + " administrator accounts."
             );
         }
 
-        if (properties.isSyncDevAdmins() && !configuredAdmins.isEmpty()) {
+        List<User> staleAdmins = new java.util.ArrayList<>();
+        if (properties.isSyncDevAdmins()) {
             Set<String> configuredEmails = configuredAdmins.stream()
                     .map(seed -> seed.getEmail().trim().toLowerCase())
                     .collect(Collectors.toSet());
             for (User existingAdmin : userRepository.findByRole(UserRole.ADMIN)) {
                 if (!configuredEmails.contains(existingAdmin.getEmail().toLowerCase())) {
-                    userRepository.delete(existingAdmin);
-                    log.info("Removed stale dev admin account ({}) before provisioning configured admins.",
-                            existingAdmin.getEmail());
+                    staleAdmins.add(existingAdmin);
                 }
             }
         }
@@ -76,19 +80,62 @@ public class AdminBootstrapRunner implements ApplicationRunner {
 
         for (AdminBootstrapProperties.AdminSeedAccount seed : configuredAdmins) {
             String normalizedEmail = seed.getEmail().trim().toLowerCase();
-            if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
+            var existingOpt = userRepository.findByEmailIgnoreCase(normalizedEmail);
+            if (existingOpt.isPresent()) {
+                if (properties.isSyncDevAdmins()) {
+                    User existing = existingOpt.get();
+                    if (!passwordValidator.isValid(seed.getPassword(), null)) {
+                        throw new IllegalStateException(
+                                "Configured bootstrap admin password does not meet password strength requirements."
+                        );
+                    }
+                    boolean changed = false;
+                    if (!passwordEncoder.matches(seed.getPassword(), existing.getPasswordHash())) {
+                        existing.setPasswordHash(passwordEncoder.encode(seed.getPassword()));
+                        changed = true;
+                    }
+                    if (!seed.getFullName().trim().equals(existing.getFullName())) {
+                        existing.setFullName(seed.getFullName().trim());
+                        changed = true;
+                    }
+                    if (existing.getAccountStatus() != AccountStatus.ACTIVE) {
+                        existing.setAccountStatus(AccountStatus.ACTIVE);
+                        changed = true;
+                    }
+                    if (changed) {
+                        userRepository.save(existing);
+                        log.info("Synced dev admin account ({}).", seed.getFullName().trim());
+                    }
+                }
                 continue;
-            }
-
-            if (userRepository.countByRole(UserRole.ADMIN) >= MAX_ADMIN_ACCOUNTS) {
-                log.warn("Admin bootstrap cap reached ({} ADMIN accounts already exist).", MAX_ADMIN_ACCOUNTS);
-                break;
             }
 
             if (!passwordValidator.isValid(seed.getPassword(), null)) {
                 throw new IllegalStateException(
                         "Configured bootstrap admin password does not meet password strength requirements."
                 );
+            }
+
+            if (properties.isSyncDevAdmins() && !staleAdmins.isEmpty()) {
+                User migrated = staleAdmins.remove(0);
+                String previousEmail = migrated.getEmail();
+                migrated.setFullName(seed.getFullName().trim());
+                migrated.setEmail(normalizedEmail);
+                migrated.setPhone((seed.getPhone() == null || seed.getPhone().isBlank())
+                        ? "+0000000000"
+                        : seed.getPhone().trim());
+                migrated.setPasswordHash(passwordEncoder.encode(seed.getPassword()));
+                migrated.setRole(UserRole.ADMIN);
+                migrated.setAccountStatus(AccountStatus.ACTIVE);
+                userRepository.save(migrated);
+                log.info("Migrated stale dev admin account ({}) to configured admin ({}).",
+                        previousEmail, normalizedEmail);
+                continue;
+            }
+
+            if (userRepository.countByRole(UserRole.ADMIN) >= MAX_ADMIN_ACCOUNTS) {
+                log.warn("Admin bootstrap cap reached ({} ADMIN accounts already exist).", MAX_ADMIN_ACCOUNTS);
+                break;
             }
 
             User admin = new User();
@@ -103,6 +150,20 @@ public class AdminBootstrapRunner implements ApplicationRunner {
 
             userRepository.save(admin);
             log.info("Controlled admin bootstrap provisioned ACTIVE ADMIN account ({}).", seed.getFullName().trim());
+        }
+
+        if (properties.isSyncDevAdmins()) {
+            for (User leftover : staleAdmins) {
+                try {
+                    userRepository.delete(leftover);
+                    log.info("Removed extra stale dev admin account ({}).", leftover.getEmail());
+                } catch (Exception ex) {
+                    leftover.setAccountStatus(AccountStatus.SUSPENDED);
+                    userRepository.save(leftover);
+                    log.warn("Suspended extra stale dev admin account ({}) because it has linked history.",
+                            leftover.getEmail());
+                }
+            }
         }
     }
 }
